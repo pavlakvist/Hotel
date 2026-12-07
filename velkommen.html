@@ -5,67 +5,119 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HELLO VERA – Min side</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&family=Patrick+Hand&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700;800&family=Patrick+Hand&family=Playfair+Display:wght@700;800&display=swap">
   <link rel="stylesheet" href="css/indgang.css?v=36">
-  <link rel="stylesheet" href="css/velkommen.css?v=2">
+  <link rel="stylesheet" href="css/min-side.css?v=1">
 </head>
-<body class="min-side">
+<body class="ny-min-side">
 
-  <!-- Pavlas billede er selve siden. Alt herunder ligger ovenpå billedet.
-       Tallene i style="--x … --h" er pixels på billedet (1672 × 941). -->
-  <main class="scene">
+  <!-- ===== Øverste bjælke: logo, penge, beskeder, nyheder, indstillinger ===== -->
+  <header class="top">
+    <a href="index.html" class="top-logo" title="Forsiden">
+      <img src="billeder/forside/krone.png" alt="">
+      <span>HELLO <b>VERA</b></span>
+    </a>
 
-    <!-- logo → forsiden -->
-    <a href="index.html" class="hot" style="--x:40;--y:10;--w:225;--h:190" title="Forsiden"></a>
-
-    <!-- profilkortet -->
-    <button type="button" class="hot" data-panel="profil" style="--x:322;--y:74;--w:268;--h:112" title="Min profil"></button>
-    <div class="lag profil-tekst" style="--x:440;--y:84;--w:142;--h:94">
-      <b id="ms-navn">…</b>
-      <span id="ms-under"></span>
-      <span class="profil-bar"><span id="ms-bar"></span></span>
+    <div class="top-hoejre">
+      <div class="penge-chip" title="Glimt">
+        <img src="billeder/glimt.png" alt="">
+        <span id="ms-glimt">–</span>
+        <a href="hotel.html" class="plus tjek" title="Køb mere i shoppen (inde på hotellet)">+</a>
+      </div>
+      <div class="penge-chip lilla" title="Stella">
+        <img src="billeder/krystal.png" alt="">
+        <span id="ms-stella">–</span>
+        <a href="hotel.html" class="plus tjek" title="Køb mere i shoppen (inde på hotellet)">+</a>
+      </div>
+      <button type="button" class="rund-knap" data-panel="faellesskab" title="Venner og beskeder">✉</button>
+      <button type="button" class="rund-knap" data-panel="nyt" title="Nyt fra hotellet">🔔<span id="ms-klokke-tal" class="klokke-tal" hidden></span></button>
+      <button type="button" class="rund-knap" data-panel="indstillinger" title="Indstillinger og Log ud">⚙</button>
     </div>
+  </header>
 
-    <!-- penge, beskeder, nyheder, indstillinger -->
-    <span id="ms-glimt" class="lag penge" style="--x:1094;--y:32;--w:84;--h:31">–</span>
-    <span id="ms-stella" class="lag penge" style="--x:1298;--y:32;--w:62;--h:31">–</span>
-    <a href="hotel.html" class="hot rund tjek" style="--x:1180;--y:24;--w:46;--h:46" title="Shoppen (inde på hotellet)"></a>
-    <a href="hotel.html" class="hot rund tjek" style="--x:1362;--y:24;--w:46;--h:46" title="Shoppen (inde på hotellet)"></a>
-    <button type="button" class="hot rund" data-panel="faellesskab" style="--x:1432;--y:16;--w:68;--h:62" title="Venner og beskeder"></button>
-    <button type="button" class="hot rund" data-panel="nyt" style="--x:1512;--y:16;--w:68;--h:62" title="Nyt fra hotellet"></button>
-    <span id="ms-klokke-tal" class="lag klokke-tal" hidden style="--x:1556;--y:12;--w:26;--h:26"></span>
-    <button type="button" class="hot rund" data-panel="indstillinger" style="--x:1592;--y:16;--w:64;--h:62" title="Indstillinger og Log ud"></button>
+  <main class="side">
 
-    <!-- menuen til venstre -->
-    <a href="hotel.html" class="hot tjek" style="--x:36;--y:234;--w:270;--h:76" title="Gå ind i hotellet"></a>
-    <a href="hotel.html" class="hot tjek" style="--x:36;--y:316;--w:262;--h:78" title="Udforsk hotellet"></a>
-    <a href="hotel.html" class="hot tjek" style="--x:36;--y:398;--w:262;--h:78" title="Byg og indret dit værelse"></a>
-    <a href="hotel.html" class="hot tjek" style="--x:36;--y:478;--w:262;--h:80" title="Skift tøj og udseende"></a>
-    <a href="hotel.html" class="hot tjek" style="--x:36;--y:560;--w:262;--h:80" title="Shoppen"></a>
-    <button type="button" class="hot" data-panel="nyt" style="--x:36;--y:640;--w:262;--h:78" title="Events og nyheder"></button>
-    <button type="button" class="hot" data-panel="faellesskab" style="--x:36;--y:718;--w:262;--h:84" title="Fællesskab"></button>
+    <!-- ===== Venstre: profilkort + menu ===== -->
+    <aside class="venstre">
+      <button type="button" class="profil-kort" data-panel="profil" title="Min profil">
+        <span class="profil-ramme"><img id="ms-figur" src="billeder/figurer/dreng-staa-ned.png" alt=""></span>
+        <span class="profil-tekst">
+          <b id="ms-navn">…</b>
+          <span id="ms-under"></span>
+          <span class="profil-bar"><span id="ms-bar"></span></span>
+        </span>
+      </button>
 
-    <!-- boblerne rundt om glaskuglen -->
-    <a href="hotel.html" class="hot boble tjek" style="--x:632;--y:144;--w:134;--h:118" title="Værelser"></a>
-    <button type="button" class="hot boble" data-panel="nyt" style="--x:1015;--y:144;--w:132;--h:118" title="Events"></button>
-    <a href="hotel.html" class="hot boble tjek" style="--x:542;--y:286;--w:114;--h:114" title="Spil"></a>
-    <a href="hotel.html" class="hot boble tjek" style="--x:1100;--y:286;--w:136;--h:114" title="Konkurrencer"></a>
-    <button type="button" class="hot boble" data-panel="faellesskab" style="--x:588;--y:436;--w:158;--h:104" title="Fællesskab"></button>
-    <a href="hotel.html" class="hot boble tjek" style="--x:1015;--y:436;--w:164;--h:104" title="Hemmeligheder … find dem med elevatoren"></a>
+      <nav class="side-menu">
+        <a href="hotel.html" class="tjek aktiv"><i>🛎</i> Hotellet <em>›</em></a>
+        <a href="hotel.html" class="tjek"><i>🧭</i> Udforsk <em>›</em></a>
+        <a href="hotel.html" class="tjek"><i>🔨</i> Byg &amp; Indret <em>›</em></a>
+        <a href="hotel.html" class="tjek"><i>👗</i> Tøj &amp; Stil <em>›</em></a>
+        <a href="hotel.html" class="tjek"><i>🛒</i> Shop <em>›</em></a>
+        <button type="button" data-panel="nyt"><i>📅</i> Events <em>›</em></button>
+        <button type="button" data-panel="faellesskab"><i>👫</i> Fællesskab <em>›</em></button>
+      </nav>
+    </aside>
 
-    <!-- den store knap -->
-    <a href="hotel.html" id="ms-gaa-ind" class="hot gaa-ind tjek" style="--x:726;--y:570;--w:326;--h:118" title="Gå til hotellet"></a>
+    <!-- ===== Midten: stort billede + "Gå til hotellet" + rum-kort ===== -->
+    <section class="midte">
+      <div class="helt">
+        <div class="helt-tekst">
+          <p class="hilsen" id="ms-hilsen">Velkommen tilbage</p>
+          <h1>Dit hotel venter, <span id="ms-navn-stor">…</span></h1>
+          <a href="hotel.html" id="ms-gaa-ind" class="gaa-ind tjek">Gå til hotellet <span>»</span></a>
+        </div>
+      </div>
 
-    <!-- dagens højdepunkter: nyheder fra hotellet -->
-    <button type="button" id="ms-hoej-forrige" class="hot rund" style="--x:1324;--y:314;--w:46;--h:46" title="Forrige"></button>
-    <button type="button" id="ms-hoej-naeste" class="hot rund" style="--x:1594;--y:314;--w:46;--h:46" title="Næste"></button>
-    <button type="button" class="lag hoej-tekst" data-panel="nyt" style="--x:1356;--y:392;--w:248;--h:82">
-      <b id="ms-hoej-titel">Halloween Event</b>
-      <span id="ms-hoej-under">4. - 31. oktober</span>
-    </button>
+      <h2 class="overskrift"><span>Udforsk HELLO VERA</span></h2>
+      <div class="rum-kort">
+        <a href="hotel.html" class="tjek kort">
+          <span class="kort-billede" style="background-image:url(billeder/forside/omraade-vaerelser.png)"></span>
+          <b>Værelser</b><small>Dit eget værelse</small>
+        </a>
+        <button type="button" data-panel="nyt" class="kort">
+          <span class="kort-billede" style="background-image:url(billeder/forside/omraade-cafe.png)"></span>
+          <b>Events</b><small>Det sker i dag</small>
+        </button>
+        <a href="hotel.html" class="tjek kort">
+          <span class="kort-billede" style="background-image:url(billeder/forside/omraade-aktiviteter.png)"></span>
+          <b>Spil</b><small>Spil med de andre</small>
+        </a>
+        <a href="hotel.html" class="tjek kort">
+          <span class="kort-billede lille-ting" style="background-image:url(billeder/forside/kort-events.png)"></span>
+          <b>Konkurrencer</b><small>Vind Glimt</small>
+        </a>
+        <button type="button" data-panel="faellesskab" class="kort">
+          <span class="kort-billede" style="background-image:url(billeder/forside/omraade-ude.png)"></span>
+          <b>Fællesskab</b><small>Venner og opslag</small>
+        </button>
+        <a href="hotel.html" class="tjek kort" title="Hemmeligheder … find dem med elevatoren">
+          <span class="kort-billede hemmelig" style="background-image:url(billeder/forside/hotel-scene.png)"></span>
+          <b>🔒 Hemmeligheder</b><small>Find dem med elevatoren</small>
+        </a>
+      </div>
+    </section>
 
-    <!-- dine mål -->
-    <ul id="ms-maal" class="lag maal" style="--x:1304;--y:638;--w:236;--h:146"></ul>
+    <!-- ===== Højre: dagens højdepunkter + dine mål ===== -->
+    <aside class="hoejre">
+      <section class="kasse hoej">
+        <h2>✦ Dagens højdepunkter</h2>
+        <div class="hoej-billede">
+          <button type="button" id="ms-hoej-forrige" class="pil venstre-pil" title="Forrige">‹</button>
+          <button type="button" class="hoej-tekst" data-panel="nyt">
+            <b id="ms-hoej-titel">Velkommen til HELLO VERA</b>
+            <span id="ms-hoej-under">Tjek ind og sig hej!</span>
+          </button>
+          <button type="button" id="ms-hoej-naeste" class="pil hoejre-pil" title="Næste">›</button>
+        </div>
+        <div id="ms-hoej-prikker" class="prikker"></div>
+      </section>
+
+      <section class="kasse maal-boks">
+        <h2>✎ Dine mål</h2>
+        <ul id="ms-maal" class="maal"></ul>
+      </section>
+    </aside>
   </main>
 
   <!-- ===== Vinduet der åbner, når man klikker (Fællesskab, Nyheder, Profil, Indstillinger) ===== -->
@@ -146,6 +198,6 @@
   <script src="js/konto.js?v=37"></script>
   <script src="js/server.js?v=1"></script>
   <script>if (!aktivKonto()) location.replace("index.html?login");</script>
-  <script src="js/velkommen.js?v=2"></script>
+  <script src="js/velkommen.js?v=3"></script>
 </body>
 </html>

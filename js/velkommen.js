@@ -4,6 +4,9 @@
 //  navn, Glimt/Stella, nyheder, dine mål, og vinduet med
 //  Fællesskab (opslagstavle + venner), Nyheder, Profil og Indstillinger.
 //  Henter alt fra serveren med hv_velkomst (database-30-velkomst.sql).
+//  December: nyt design (velkommen.html + css/min-side.css). De nye
+//  felter (hilsen, figur, prikker) tjekkes med "if", så den gamle
+//  side (velkommen-gammel.html) stadig virker med samme fil.
 // =============================================================
 const MS = {
   navn: aktivKonto(),
@@ -42,6 +45,11 @@ function gem(noegle, v) { try { localStorage.setItem(noegle, v); } catch (e) {} 
 // ----- Navnet med det samme, og alle "ind i hotellet"-steder får navnet med -----
 $("ms-navn").textContent = MS.navn || "";
 $("ms-ind-som").textContent = MS.navn || "";
+if ($("ms-navn-stor")) $("ms-navn-stor").textContent = MS.navn || "";
+if ($("ms-hilsen")) {
+  const time = new Date().getHours();
+  $("ms-hilsen").textContent = time < 5 ? "God nat" : time < 10 ? "Godmorgen" : time < 12 ? "God formiddag" : time < 18 ? "God eftermiddag" : "Godaften";
+}
 $("ms-skriv-tekst").placeholder = "Hvad sker der, " + (MS.navn || "") + "?";
 document.querySelectorAll(".tjek").forEach(function (a) {
   a.href = hotelAdresse();
@@ -118,6 +126,8 @@ function visAlt() {
   $("ms-profil-venner").textContent = d.venner ? d.venner.length : "–";
   $("ms-profil-medlem").textContent = d.oprettet ? "Gæst siden " + new Date(d.oprettet).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" }) : "";
   $("ms-profil-figur").src = figurBillede(d.figur);
+  if ($("ms-figur")) $("ms-figur").src = figurBillede(d.figur);
+  if ($("ms-navn-stor")) $("ms-navn-stor").textContent = navn;
   visMaal();
   visHoejdepunkt();
   visKlokke();
@@ -153,11 +163,18 @@ function visMaal() {
 // ----- Dagens højdepunkter: hotellets nyheder, pilene skifter -----
 function visHoejdepunkt() {
   const n = MS.data.nyheder || [];
+  visPrikker(n.length);
   if (!n.length) { $("ms-hoej-titel").textContent = "Velkommen til HELLO VERA"; $("ms-hoej-under").textContent = "Tjek ind og sig hej!"; return; }
   MS.hoej = (MS.hoej + n.length) % n.length;
   const ny = n[MS.hoej];
   $("ms-hoej-titel").textContent = ny.titel;
   $("ms-hoej-under").textContent = ny.tekst || (ny.tid ? siden(ny.tid) : "");
+}
+function visPrikker(antal) {
+  const boks = $("ms-hoej-prikker");
+  if (!boks) return;
+  boks.innerHTML = "";
+  for (let i = 0; i < antal && i < 8; i++) boks.appendChild(lav("span", i === ((MS.hoej % antal) + antal) % antal ? "aktiv" : ""));
 }
 $("ms-hoej-forrige").addEventListener("click", function () { if (MS.data) { MS.hoej--; visHoejdepunkt(); } });
 $("ms-hoej-naeste").addEventListener("click", function () { if (MS.data) { MS.hoej++; visHoejdepunkt(); } });
