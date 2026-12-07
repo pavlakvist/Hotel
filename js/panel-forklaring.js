@@ -673,3 +673,15 @@ document.head.appendChild(forklaringStil);
   s.src = "js/moebelbytte.js?t=" + Math.floor(Date.now() / 600000);   // hentes altid frisk
   document.body.appendChild(s);
 })();
+
+// 🚂 Vera Express (js/vera-express.js): hotellets tog. Vera Station (perron med billetautomater, afgangstavler og ur)
+// og et tog med lokomotiv + 5 vogne (passager, restaurant, lounge, panorama), der kører til Vinterby, Vera Island,
+// Mystik By og Vera By. Billetter købes i appen Vera-tog (App Butik) eller i billetautomaten og scannes automatisk
+// i togets dør. Inde i toget suser landskabet forbi, og skærmene viser næste station, klokken og om WC er optaget.
+// Ejeren styrer køreplanen i Ejerpanel → 🚂 Vera Express. Kræver database-67-vera-express.sql.
+(function () {
+  if (document.querySelector("script[src^='js/vera-express.js']")) return;
+  const s = document.createElement("script");
+  s.src = "js/vera-express.js?t=" + Math.floor(Date.now() / 600000);   // hentes altid frisk
+  document.body.appendChild(s);
+})();
