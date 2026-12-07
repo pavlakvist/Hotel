@@ -7,6 +7,8 @@
 --  3 = Mystik By, 4 = Vera By og 5 = tilbage på Vera Station.
 --  Pris: 1 Glimt + vognens pris (vogn 1-2 passager 2, vogn 3 restaurant 4, vogn 4 lounge 6, vogn 5 panorama 10)
 --  + 4 Glimt for en vinduesplads. Ejeren kører gratis.
+--  Sporarbejde: ca. hver 3. tur holder toget stille midt på en strækning (kan slås fra i Ejerpanelet).
+--  Togkontrollør: nyt ansat-skilt. Ansatte kan lave billetkontrol i toget og sætte gæster uden billet af.
 -- =============================================================
 
 -- 1) Køreplanen (kun én række)
@@ -54,15 +56,35 @@ create or replace function public.hv_tog_runde_ms(c jsonb)
 returns bigint language sql immutable as $$
   select ((c->>'ombord')::bigint + 5 * (c->>'rejse')::bigint + 4 * (c->>'ophold')::bigint) * 1000;
 $$;
+-- 🚧 sporarbejde: højst én forsinkelse pr. runde (samme regnestykke som forsinkelse() i js/vera-express.js)
+create or replace function public.hv_tog_forsink_sek(c jsonb, r bigint, k int)
+returns int language plpgsql immutable as $$
+declare e jsonb; leg int; sek int; maks int := greatest(0, (c->>'ombord')::int - 40);
+begin
+  select x into e from jsonb_array_elements(case when jsonb_typeof(c->'ekstra') = 'array' then c->'ekstra' else '[]'::jsonb end) x
+    where (x->>'runde')::bigint = r limit 1;
+  if e is not null then leg := (e->>'k')::int; sek := (e->>'sek')::int;
+  elsif coalesce((c->>'spor')::boolean, true) and ((r * 37 + 11) % 100) < 30 then
+    leg := ((r * 7 + 3) % 5)::int; sek := 60 + ((r * 13) % 3)::int * 30;
+  else return 0; end if;
+  if leg is distinct from k then return 0; end if;
+  sek := least(sek, maks);
+  return case when sek >= 20 then sek else 0 end;
+end $$;
+-- samlet forsinkelse før station k
+create or replace function public.hv_tog_forsink_foer(c jsonb, r bigint, k int)
+returns int language sql immutable as $$
+  select coalesce(sum(hv_tog_forsink_sek(c, r, j)), 0)::int from generate_series(0, k - 1) j;
+$$;
 -- afgang fra station k (0-4) i runde r, i millisekunder
 create or replace function public.hv_tog_afgang_ms(c jsonb, r bigint, k int)
 returns bigint language sql immutable as $$
-  select (c->>'start')::bigint + r * hv_tog_runde_ms(c) + ((c->>'ombord')::bigint + k * ((c->>'rejse')::bigint + (c->>'ophold')::bigint)) * 1000;
+  select (c->>'start')::bigint + r * hv_tog_runde_ms(c) + ((c->>'ombord')::bigint + k * ((c->>'rejse')::bigint + (c->>'ophold')::bigint) + hv_tog_forsink_foer(c, r, k)) * 1000;
 $$;
 -- ankomst til station k (1-5) i runde r
 create or replace function public.hv_tog_ankomst_ms(c jsonb, r bigint, k int)
 returns bigint language sql immutable as $$
-  select (c->>'start')::bigint + r * hv_tog_runde_ms(c) + ((c->>'ombord')::bigint + k * (c->>'rejse')::bigint + (k - 1) * (c->>'ophold')::bigint) * 1000;
+  select (c->>'start')::bigint + r * hv_tog_runde_ms(c) + ((c->>'ombord')::bigint + k * (c->>'rejse')::bigint + (k - 1) * (c->>'ophold')::bigint + hv_tog_forsink_foer(c, r, k)) * 1000;
 $$;
 create or replace function public.hv_tog_nu_ms()
 returns bigint language sql stable as $$ select (extract(epoch from now()) * 1000)::bigint; $$;
@@ -113,6 +135,8 @@ begin
     'cfg', c,
     'mine', coalesce((select json_agg(hv_tog_json(b) order by b.id) from hv_tog_billetter b
       where s.id is not null and lower(b.spiller) = lower(s.navn) and b.runde >= r - 1), '[]'::json),
+    'afsat', coalesce((select json_agg(json_build_object('runde', a.runde, 'st', a.st, 'af', a.af)) from hv_tog_afsat a
+      where s.id is not null and lower(a.spiller) = lower(s.navn) and a.runde >= r - 1), '[]'::json),
     'optaget', coalesce((select json_agg(json_build_object('runde', b.runde, 'vogn', b.vogn, 'plads', b.plads, 'fra', b.fra, 'til', b.til))
       from hv_tog_billetter b where b.runde between r - 1 and r + 200), '[]'::json),
     'wc', coalesce((select json_agg(json_build_object('nr', w.nr, 'optaget', w.laast_af is not null,
@@ -217,7 +241,9 @@ begin
     'start', coalesce((p_cfg->>'start')::bigint, hv_tog_nu_ms()),
     'ombord', greatest(30, least(1800, coalesce((p_cfg->>'ombord')::int, 120))),
     'rejse', greatest(30, least(3600, coalesce((p_cfg->>'rejse')::int, 180))),
-    'ophold', greatest(20, least(900, coalesce((p_cfg->>'ophold')::int, 60))));
+    'ophold', greatest(20, least(900, coalesce((p_cfg->>'ophold')::int, 60))),
+    'spor', coalesce((p_cfg->>'spor')::boolean, (gl->>'spor')::boolean, true),
+    'ekstra', coalesce(gl->'ekstra', '[]'::jsonb));
   -- ændres tiderne, gælder de gamle billetter til kommende ture ikke mere: betal dem tilbage
   if ny->>'start' <> gl->>'start' or ny->>'ombord' <> gl->>'ombord' or ny->>'rejse' <> gl->>'rejse' or ny->>'ophold' <> gl->>'ophold'
      or (ny->>'aktiv')::boolean is distinct from (gl->>'aktiv')::boolean then
@@ -260,10 +286,128 @@ begin
   if b.id is not null and b.pris > 0 then update hv_spillere set glimt = coalesce(glimt, 0) + b.pris where lower(navn) = lower(b.spiller); end if;
 end $$;
 
+-- 13) Ejeren: lav sporarbejde (en forsinkelse) på en strækning, der ikke er nået endnu
+create or replace function public.hv_tog_forsink(p_token uuid, p_runde bigint, p_k int, p_sek int)
+returns json language plpgsql security definer set search_path = public as $$
+declare s hv_spillere; c jsonb; j int; ny jsonb;
+begin
+  select * into s from hv_spillere where token = p_token;
+  if s.id is null then raise exception 'Du er ikke logget ind.'; end if;
+  if not hv_er_ejer(s.navn) then raise exception 'Kun ejeren kan lave sporarbejde.'; end if;
+  if p_k is null or p_k < 0 or p_k > 4 then raise exception 'Vælg en strækning.'; end if;
+  if p_sek is null or p_sek < 20 then raise exception 'Forsinkelsen skal være mindst 20 sekunder.'; end if;
+  select cfg into c from hv_tog where id = 1 for update;
+  if p_sek > (c->>'ombord')::int - 40 then raise exception 'Højst % sekunder (stig-på-tiden minus 40 sek).', (c->>'ombord')::int - 40; end if;
+  if hv_tog_afgang_ms(c, p_runde, p_k) + (c->>'rejse')::bigint * 500 <= hv_tog_nu_ms() + 5000 then raise exception 'Toget er allerede forbi midten af den strækning.'; end if;
+  for j in 0..4 loop
+    if hv_tog_forsink_sek(c, p_runde, j) > 0 and hv_tog_afgang_ms(c, p_runde, j) + (c->>'rejse')::bigint * 500 <= hv_tog_nu_ms() then
+      raise exception 'Der har allerede været sporarbejde på denne tur. Prøv på næste tur.';
+    end if;
+  end loop;
+  ny := coalesce((select jsonb_agg(x) from jsonb_array_elements(case when jsonb_typeof(c->'ekstra') = 'array' then c->'ekstra' else '[]'::jsonb end) x
+          where (x->>'runde')::bigint <> p_runde and (x->>'runde')::bigint >= p_runde - 50), '[]'::jsonb)
+        || jsonb_build_array(jsonb_build_object('runde', p_runde, 'k', p_k, 'sek', p_sek));
+  c := jsonb_set(c, '{ekstra}', ny);
+  update hv_tog set cfg = c, hvem = s.navn, tid = now() where id = 1;
+  return json_build_object('cfg', c);
+end $$;
+
+-- 14) Billetkontrol: ansatte (ejeren og alle med et ansat-skilt, fx Togkontrollør) kan tjekke en gæst i toget
+--     og sætte en gæst uden billet af ved næste station.
+create table if not exists public.hv_tog_afsat (
+  id bigserial primary key,
+  spiller text not null,
+  runde bigint not null,
+  st int not null,
+  af text not null,
+  tid timestamptz not null default now()
+);
+alter table public.hv_tog_afsat enable row level security;
+create index if not exists hv_tog_afsat_spiller on public.hv_tog_afsat (lower(spiller), runde);
+
+-- gyldig billet for en gæst lige nu (runde + strækning toget kører/holder på)
+create or replace function public.hv_tog_kontrol(p_token uuid, p_navne text[])
+returns json language plpgsql security definer set search_path = public as $$
+declare s hv_spillere; c jsonb; t bigint; r bigint; k int; v_fra int := null; v_st int := null; ud json;
+begin
+  select * into s from hv_spillere where token = p_token;
+  if s.id is null then raise exception 'Du er ikke logget ind.'; end if;
+  if not hv_er_ansat(s.navn) then raise exception 'Kun ejeren og de ansatte kan lave billetkontrol.'; end if;
+  select cfg into c from hv_tog where id = 1;
+  t := hv_tog_nu_ms();
+  r := floor((t - (c->>'start')::bigint)::numeric / hv_tog_runde_ms(c));
+  if t < hv_tog_ankomst_ms(c, r - 1, 5) then r := r - 1; end if;
+  -- hvilken strækning (fra) kører toget på, eller hvilken station (st) holder det ved?
+  for k in 0..4 loop
+    if t >= hv_tog_afgang_ms(c, r, k) and t < hv_tog_ankomst_ms(c, r, k + 1) then v_fra := k; end if;
+    if k > 0 and t >= hv_tog_ankomst_ms(c, r, k) and t < hv_tog_afgang_ms(c, r, k) then v_st := k; end if;
+  end loop;
+  if v_fra is null and v_st is null then v_st := 0; end if;
+  select json_agg(json_build_object('navn', n,
+    'billet', (select hv_tog_json(b) from hv_tog_billetter b where lower(b.spiller) = lower(n) and b.runde = r
+               and ((v_fra is not null and b.fra <= v_fra and b.til >= v_fra + 1) or (v_st is not null and b.fra <= v_st and b.til > v_st)) limit 1),
+    'afsat', exists (select 1 from hv_tog_afsat a where lower(a.spiller) = lower(n) and a.runde = r),
+    'ejer', hv_er_ejer(n), 'ansat', hv_er_ansat(n)))
+  into ud from unnest(coalesce(p_navne, array[]::text[])) n;
+  return json_build_object('runde', r, 'fra', v_fra, 'st', v_st, 'gaester', coalesce(ud, '[]'::json));
+end $$;
+
+create or replace function public.hv_tog_afsaet(p_token uuid, p_navn text, p_runde bigint, p_st int)
+returns void language plpgsql security definer set search_path = public as $$
+declare s hv_spillere;
+begin
+  select * into s from hv_spillere where token = p_token;
+  if s.id is null then raise exception 'Du er ikke logget ind.'; end if;
+  if not hv_er_ansat(s.navn) then raise exception 'Kun ejeren og de ansatte kan sætte gæster af.'; end if;
+  if hv_er_ansat(p_navn) then raise exception 'Ejeren og de ansatte kan ikke sættes af toget.'; end if;
+  if p_st is null or p_st < 0 or p_st > 5 then raise exception 'Vælg en station.'; end if;
+  if not exists (select 1 from hv_tog_afsat where lower(spiller) = lower(p_navn) and runde = p_runde) then
+    insert into hv_tog_afsat (spiller, runde, st, af) values (trim(p_navn), p_runde, p_st, s.navn);
+  end if;
+  delete from hv_tog_afsat where tid < now() - interval '2 days';
+end $$;
+
+-- 15) Nyt job/skilt: Togkontrollør (tæller som ansat: løn, Staff chat, vagtskema, billetkontrol)
+--     (samme lister som i database-62, + 'togkontrol')
+create or replace function public.hv_er_ansat(p_navn text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select hv_er_ejer(p_navn) or exists (select 1 from hv_ansatte where navn_lille = lower(p_navn)
+    and skilt in ('mod', 'staff', 'hjaelper', 'eventvaert', 'eventfolk', 'bygmester', 'support', 'content-creator', 'radiovaert', 'biografhjaelper', 'festivalvagt', 'togkontrol'));
+$$;
+
+create or replace function public.hv_ansoeg(p_token uuid, p_navn text, p_kode text, p_stilling text,
+  p_alder integer, p_online text, p_tekst text, p_erfaring text)
+returns json language plpgsql security definer set search_path = public, extensions as $$
+declare s hv_spillere;
+begin
+  if p_token is not null then select * into s from hv_spillere where token = p_token; end if;
+  if s.id is null then
+    select * into s from hv_spillere where navn_lille = lower(trim(coalesce(p_navn, '')));
+    if s.id is null then raise exception 'Der er ingen profil med navnet "%". Opret dig først.', trim(coalesce(p_navn, '')); end if;
+    if s.kode_hash <> crypt(coalesce(p_kode, ''), s.kode_hash) then
+      perform pg_sleep(0.5);
+      raise exception 'Forkert adgangskode.';
+    end if;
+  end if;
+  if p_stilling not in ('mod', 'staff', 'hjaelper', 'eventvaert', 'bygmester', 'support', 'content-creator', 'radiovaert', 'biografhjaelper', 'festivalvagt', 'togkontrol') then
+    raise exception 'Vælg den stilling, du vil søge.';
+  end if;
+  if length(trim(coalesce(p_tekst, ''))) < 30 then raise exception 'Skriv lidt mere om dig selv (mindst 30 tegn).'; end if;
+  if (select count(*) from hv_ansoegninger where navn = s.navn and tid > now() - interval '1 day') >= 3 then
+    raise exception 'Du har allerede sendt 3 ansøgninger i dag. Prøv igen i morgen.';
+  end if;
+  insert into hv_ansoegninger (navn, stilling, alder, online, tekst, erfaring)
+  values (s.navn, p_stilling, case when p_alder between 5 and 120 then p_alder end, left(p_online, 60),
+    left(trim(p_tekst), 2000), left(trim(coalesce(p_erfaring, '')), 1000));
+  return json_build_object('navn', s.navn);
+end $$;
+
 revoke all on function public.hv_tog_tjek(jsonb, bigint, int, int, int, int, text) from public, anon, authenticated;
 revoke all on function public.hv_tog_hent, public.hv_tog_koeb, public.hv_tog_afbestil, public.hv_tog_scan, public.hv_tog_wc,
-  public.hv_tog_personale, public.hv_tog_saet, public.hv_tog_gratis, public.hv_tog_fjern from public;
+  public.hv_tog_personale, public.hv_tog_saet, public.hv_tog_gratis, public.hv_tog_fjern,
+  public.hv_tog_forsink, public.hv_tog_kontrol, public.hv_tog_afsaet from public;
 grant execute on function public.hv_tog_hent, public.hv_tog_koeb, public.hv_tog_afbestil, public.hv_tog_scan, public.hv_tog_wc,
-  public.hv_tog_personale, public.hv_tog_saet, public.hv_tog_gratis, public.hv_tog_fjern to anon, authenticated;
+  public.hv_tog_personale, public.hv_tog_saet, public.hv_tog_gratis, public.hv_tog_fjern,
+  public.hv_tog_forsink, public.hv_tog_kontrol, public.hv_tog_afsaet to anon, authenticated;
 
 notify pgrst, 'reload schema';

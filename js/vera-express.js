@@ -91,28 +91,42 @@
   function nu() { return Date.now() + tidForskel; }
   function rundeLaengde() { return (cfg.ombord + 5 * cfg.rejse + 4 * cfg.ophold) * 1000; }
   function rundeStart(r) { return cfg.start + r * rundeLaengde(); }
-  function afgang(r, k) { return rundeStart(r) + (cfg.ombord + k * (cfg.rejse + cfg.ophold)) * 1000; }      // k = 0-4
-  function ankomst(r, k) { return rundeStart(r) + (cfg.ombord + k * cfg.rejse + (k - 1) * cfg.ophold) * 1000; } // k = 1-5
+  // 🚧 Sporarbejde: højst én forsinkelse pr. runde, midt på en strækning. Samme regnestykke på serveren (hv_tog_forsink_sek).
+  function forsinkelse(r, k) {          // ekstra sekunder på strækning k (0-4: fra station k til k+1) i runde r
+    const maks = Math.max(0, cfg.ombord - 40);
+    const e = (cfg.ekstra || []).find(function (x) { return +x.runde === r; });
+    let leg, sek;
+    if (e) { leg = +e.k; sek = +e.sek; }
+    else if (cfg.spor !== false && ((r * 37 + 11) % 100) < 30) { leg = (r * 7 + 3) % 5; sek = 60 + ((r * 13) % 3) * 30; }
+    else return 0;
+    if (leg !== k) return 0;
+    sek = Math.min(sek, maks);
+    return sek >= 20 ? sek : 0;
+  }
+  function forsinkelseFoer(r, k) { let s = 0; for (let j = 0; j < k; j++) s += forsinkelse(r, j); return s; }   // samlet forsinkelse før station k
+  function afgang(r, k) { return rundeStart(r) + (cfg.ombord + k * (cfg.rejse + cfg.ophold) + forsinkelseFoer(r, k)) * 1000; }      // k = 0-4
+  function ankomst(r, k) { return rundeStart(r) + (cfg.ombord + k * cfg.rejse + (k - 1) * cfg.ophold + forsinkelseFoer(r, k)) * 1000; } // k = 1-5
   function rundeNu(t) { return Math.floor(((t == null ? nu() : t) - cfg.start) / rundeLaengde()); }
   // Hvor er toget lige nu?
   //  { type: "holder", st: 0-4, runde, fra, til (ms), doere: true/false }
-  //  { type: "koerer", fra: 0-4, til: 1-5, runde, t0, t1, andel }
+  //  { type: "koerer", fra: 0-4, til: 1-5, runde, t0, t1, stop: null | { t, slut, sek } }
   function fase(t) {
     t = t == null ? nu() : t;
     if (!cfg.aktiv) return { type: "slukket", st: 0, runde: rundeNu(t), doere: false };
-    const r = rundeNu(t), T0 = rundeStart(r);
-    let s = (t - T0) / 1000;
-    if (s < cfg.ombord) return { type: "holder", st: 0, runde: r, fra: T0, til: afgang(r, 0), doere: t < afgang(r, 0) - 10000 };
-    s -= cfg.ombord;
+    const r = rundeNu(t);
+    // er sidste runde forsinket, kører toget stadig på den sidste strækning
+    if (t < ankomst(r - 1, 5)) return paaVej(r - 1, 4);
+    if (t < afgang(r, 0)) return { type: "holder", st: 0, runde: r, fra: Math.max(rundeStart(r), ankomst(r - 1, 5)), til: afgang(r, 0), doere: t < afgang(r, 0) - 10000 };
     for (let k = 0; k < 5; k++) {
-      if (s < cfg.rejse) return { type: "koerer", fra: k, til: k + 1, runde: r, t0: afgang(r, k), t1: ankomst(r, k + 1), andel: s / cfg.rejse };
-      s -= cfg.rejse;
-      if (k < 4) {
-        if (s < cfg.ophold) return { type: "holder", st: k + 1, runde: r, fra: ankomst(r, k + 1), til: afgang(r, k + 1), doere: t < afgang(r, k + 1) - 10000 };
-        s -= cfg.ophold;
-      }
+      if (t < ankomst(r, k + 1)) return paaVej(r, k);
+      if (k < 4 && t < afgang(r, k + 1)) return { type: "holder", st: k + 1, runde: r, fra: ankomst(r, k + 1), til: afgang(r, k + 1), doere: t < afgang(r, k + 1) - 10000 };
     }
     return { type: "holder", st: 0, runde: r + 1, fra: t, til: t, doere: true };
+    function paaVej(r, k) {
+      const t0 = afgang(r, k), d = forsinkelse(r, k);
+      const stop = d ? { t: t0 + cfg.rejse * 500, slut: t0 + cfg.rejse * 500 + d * 1000, sek: d } : null;
+      return { type: "koerer", fra: k, til: k + 1, runde: r, t0: t0, t1: ankomst(r, k + 1), stop: stop };
+    }
   }
   // næste afgange fra en station (k = 0-4)
   function naesteAfgange(k, antal) {
@@ -127,21 +141,28 @@
   }
   // hvor langt toget er nået på strækningen (0-1), med fart op og ned i starten og slutningen
   const ACC = 25;   // sekunder til at komme op i fart / bremse
+  function koer(s, D) {                       // et stykke med fart op og bremsning: s sek af D → { x 0-1, fart 0-1 }
+    s = Math.max(0, Math.min(D, s));
+    const a = Math.min(ACC, D / 2), vmax = 1 / (D - a);
+    if (s < a) return { x: 0.5 * vmax / a * s * s, fart: s / a };
+    if (s > D - a) { const r = D - s; return { x: 1 - 0.5 * vmax / a * r * r, fart: r / a }; }
+    return { x: 0.5 * vmax * a + vmax * (s - a), fart: 1 };
+  }
   function straekning(f, t) {
-    const D = (f.t1 - f.t0) / 1000, s = Math.max(0, Math.min(D, ((t == null ? nu() : t) - f.t0) / 1000));
-    const a = Math.min(ACC, D / 2);
-    const vmax = 1 / (D - a);                // så hele strækningen = 1
-    let x, v;
-    if (s < a) { x = 0.5 * vmax / a * s * s; v = vmax * s / a; }
-    else if (s > D - a) { const r = D - s; x = 1 - 0.5 * vmax / a * r * r; v = vmax * r / a; }
-    else { x = 0.5 * vmax * a + vmax * (s - a); v = vmax; }
-    return { x: x, fart: v / vmax };         // fart 0-1
+    t = t == null ? nu() : t;
+    if (!f.stop) return koer((t - f.t0) / 1000, (f.t1 - f.t0) / 1000);
+    // sporarbejde: kør halvvejs, hold stille, kør resten
+    if (t < f.stop.t) { const a = koer((t - f.t0) / 1000, (f.stop.t - f.t0) / 1000); return { x: a.x * 0.5, fart: a.fart }; }
+    if (t < f.stop.slut) return { x: 0.5, fart: 0, holder: true };
+    const b = koer((t - f.stop.slut) / 1000, (f.t1 - f.stop.slut) / 1000);
+    return { x: 0.5 + b.x * 0.5, fart: b.fart };
   }
 
   // ---------------------------------------------------------------
   //  🌐 Server (billetter, optagne pladser, WC) + reserve på computeren
   // ---------------------------------------------------------------
   let data = { mine: [], optaget: [], wc: {}, fejl: "" };
+  let snydTil = null;      // { runde, st, af }: man skal sættes af ved station st (kontrolløren eller en ansat)
   let sidstHentet = 0, henter = null;
   const LOKAL = "mit-hotel-tog-";
   function lokalHent() {
@@ -166,6 +187,12 @@
       if (r && r.nu) tidForskel = r.nu - Date.now();
       if (r && r.cfg) cfg = Object.assign({}, cfg, r.cfg);
       data.mine = (r && r.mine) || [];
+      ((r && r.afsat) || []).forEach(function (x) {
+        if (!iToget() || erPersonale() || (snydTil && snydTil.runde === x.runde)) return;
+        snydTil = { runde: x.runde, st: x.st, af: x.af };
+        piip(false);
+        visScan(false, (x.af || "En togkontrollør") + " har sat dig af. Du skal stige af i " + stNavn(x.st % 5) + ".", "Billetkontrol");
+      });
       data.optaget = (r && r.optaget) || [];
       data.wc = {};
       ((r && r.wc) || []).forEach(function (w) { data.wc[w.nr] = w; });
@@ -947,8 +974,10 @@
       const fra = st, slut = fra === 0 ? 5 : 5;
       const s = fra === 0 ? "Rundtur" : "→ " + stNavn(fra + 1);
       let note = "";
+      const fs = forsinkelseFoer(a.runde, st);
       if (f.type === "holder" && f.st === st && f.runde === a.runde) note = f.doere ? "STIG PÅ" : "LUKKER";
-      return { tid: kl(a.afgang), til: fra === 0 ? "Vinterby" : stNavn(fra + 1), note: note, snart: !!note, s: s, slut: slut, runde: a.runde };
+      else if (fs) note = "+" + (Math.round(fs / 30) / 2 + "").replace(/^0\.5$/, "½").replace(".5", "½") + " MIN";
+      return { tid: kl(a.afgang - fs * 1000), forsinket: fs, til: fra === 0 ? "Vinterby" : stNavn(fra + 1), note: note, snart: !!note && !fs, s: s, slut: slut, runde: a.runde };
     });
   }
   function tegnSkilt(m) {
@@ -1030,9 +1059,80 @@
     ctx.font = "bold 11px Georgia, serif"; ctx.textAlign = "center"; ctx.fillStyle = "#fff6d6"; ctx.strokeStyle = "#5b1220"; ctx.lineWidth = 3;
     ctx.strokeText("Din plads", p.x, y - 14); ctx.fillText("Din plads", p.x, y - 14); ctx.textAlign = "start";
   }
+
+  // ---------------------------------------------------------------
+  //  🎫 Kontrolløren: går gennem toget på hver strækning og tjekker billetter.
+  //  Hvor hun er, regnes ud fra klokken, så alle ser hende samme sted.
+  // ---------------------------------------------------------------
+  const KONTROL = { navn: "🎫 Kontrollør", valg: null, x: 70, y: 2, retning: "op-venstre", rute: [], trin: 0, sidder: false };
+  // uniform: vinrød trøje, mørke bukser (pigen og drengen skiftes til at have vagten)
+  const KONTROL_VALG = [
+    { type: "pige", farver: { pige: { skjorte: "#6a1222", underdel: "#241c24", sko: "#141012" } }, ting: { pige: {} } },
+    { type: "dreng", farver: { dreng: { skjorte: "#6a1222", underdel: "#241c24", sko: "#141012" } }, ting: { dreng: {} } }
+  ];
+  KONTROL.valg = KONTROL_VALG[0];
+  let kontrolTjek = "";
+  function kontrolSted() {
+    const f = fase();
+    if (f.type !== "koerer" || !cfg.aktiv) return null;
+    const lang = (f.t1 - f.t0) - (f.stop ? f.stop.sek * 1000 : 0);
+    const start = f.t0 + Math.min(15000, lang * 0.1), slut = f.t1 - Math.min(30000, lang * 0.2);
+    const frem = (f.runde * 5 + f.fra) % 2 === 0;          // skiftevis fra lokomotivet og fra bagenden
+    const a = Math.max(0, Math.min(1, (nu() - start) / (slut - start)));
+    return { x: frem ? 70.5 - a * 70 : 0.5 + a * 70, frem: frem, gaar: a > 0 && a < 1, f: f };
+  }
+  function opdaterKontrol() {
+    const k = kontrolSted();
+    if (!k) return null;
+    KONTROL.x = k.x - 0.5; KONTROL.y = 2;
+    KONTROL.valg = KONTROL_VALG[(k.f.runde + k.f.fra) % 2];
+    KONTROL.retning = k.gaar ? (k.frem ? "op-venstre" : "ned-hoejre") : "ned";
+    KONTROL.rute = k.gaar ? [{ x: KONTROL.x, y: 2 }] : [];
+    KONTROL.trin = k.x * 2.2;
+    // kommer hun forbi mig?
+    if (k.gaar && iRum(TOG_ID)) {
+      const fe = figurFelt(), noegle = k.f.runde + ":" + k.f.fra;
+      if (kontrolTjek !== noegle && Math.abs(fe.x + 0.5 - k.x) < 1.3) { kontrolTjek = noegle; billetKontrol(k.f); }
+    }
+    return k;
+  }
+  function kontrolSiger(t) { try { window.sig(KONTROL, KONTROL.navn, t); } catch (e) {} }
+  function billetKontrol(f) {
+    kontrolSiger("Billetkontrol 🎫 Må jeg se din billet?");
+    setTimeout(function () {
+      const b = minBilletNu();
+      if (erEjer()) { kontrolSiger("God tur, direktør 👑"); piip(true); return; }
+      if (erPersonale()) { kontrolSiger("Hej kollega! God vagt 🛡"); piip(true); return; }
+      if (b) {
+        piip(true);
+        kontrolSiger("Tak! Vogn " + b.vogn + ", plads " + b.plads + ". God rejse 😊");
+        visScan(true, "Vogn " + b.vogn + " · Plads " + b.plads + " – god rejse!", "Billetkontrol OK");
+        return;
+      }
+      piip(false);
+      snydTil = { runde: f.runde, st: f.til };
+      kontrolSiger("Du har ingen gyldig billet til denne strækning. Du bliver sat af i " + stNavn(f.til % 5) + ".");
+      visScan(false, "Du har ingen gyldig billet. Du bliver sat af på næste station: " + stNavn(f.til % 5) + ".", "Billetkontrol");
+    }, 1400);
+  }
+  function kontrolTing(ting) {
+    if (!iRum(TOG_ID)) return;
+    const k = opdaterKontrol();
+    if (!k) return;
+    ting.push({ dybde: KONTROL.x + KONTROL.y + 0.1, tegn: function () { try { tegnHalGaest(KONTROL); tegnKasket(KONTROL); } catch (e) {} } });
+  }
+  // en lille togkasket (3D-renderet) oven på hovedet
+  function tegnKasket(g) {
+    const r = { "ned": 0, "ned-venstre": 0, "venstre": 3, "ned-hoejre": 1, "hoejre": 1, "op-hoejre": 2, "op": 2, "op-venstre": 3 }[g.retning] || 0;
+    const im = hentBillede("billeder/tog/kasket-" + r + ".png?r=1");
+    if (!billedeKlar(im)) return;
+    const h = hovedPaa(g), s = 0.5 * KASKET_S;
+    ctx.drawImage(im, Math.round(h.x + KASKET_DX - im.naturalWidth * s / 2), Math.round(h.y + KASKET_DY - im.naturalHeight * s), im.naturalWidth * s, im.naturalHeight * s);
+  }
+  let KASKET_DX = 0, KASKET_DY = 68, KASKET_S = 1.15;
   function ekstraTing(ting) {
     if (!iTogVerden()) return;
-    if (iRum(TOG_ID)) tvaervaegTing(ting);
+    if (iRum(TOG_ID)) { tvaervaegTing(ting); kontrolTing(ting); }
     const b = iRum(TOG_ID) ? (minBilletNu() || minNaesteBillet()) : null;
     moeblerIRummet.forEach(function (m) {
       if (!TG_ID[m.type] && !m.tgPlads) return;
@@ -1084,16 +1184,42 @@
       o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t[1]); o.stop(ac.currentTime + t[1] + 1.5);
     });
   }
+  // 🗣 Højttaleren: vælg den bedste danske stemme, browseren har
+  function stemmePoint(v) {
+    const n = v.name || "";
+    return (/natural|neural|online/i.test(n) ? 40 : 0) + (/google/i.test(n) ? 25 : 0) + (/christel|jeppe|helle|sofie|mads|naja/i.test(n) ? 10 : 0) + (v.localService ? 0 : 3);
+  }
+  function danskeStemmer() {
+    try { return speechSynthesis.getVoices().filter(function (v) { return /^da/i.test(v.lang) || /dansk|danish/i.test(v.name); }).sort(function (a, b) { return stemmePoint(b) - stemmePoint(a); }); } catch (e) { return []; }
+  }
+  function valgtStemme() {
+    const l = danskeStemmer(), gemt = localStorage.getItem(LOKAL + "stemme");
+    if (gemt === "ingen") return null;
+    return l.find(function (v) { return v.name === gemt; }) || l[0] || null;
+  }
+  try { speechSynthesis.onvoiceschanged = function () { try { opdaterSkaerm(); } catch (e) {} }; speechSynthesis.getVoices(); } catch (e) {}
+  let stemmeTip = false;
   function siger(tekst) {
     if (!lyd || !("speechSynthesis" in window)) return;
     try {
-      const u = new SpeechSynthesisUtterance(tekst);
-      u.lang = "da-DK"; u.rate = 0.95; u.volume = 0.8;
-      const st = speechSynthesis.getVoices().find(function (v) { return /^da/i.test(v.lang); });
-      if (st) u.voice = st;
-      setTimeout(function () { speechSynthesis.speak(u); }, 1100);
+      const st = valgtStemme();
+      if (!st) {
+        // ingen dansk stemme: hellere ding-dong og tekst end en engelsk stemme, der læser dansk
+        if (!stemmeTip && !localStorage.getItem(LOKAL + "stemme")) { stemmeTip = true; visToast("🗣 Din browser har ingen dansk stemme. Prøv Edge eller Chrome – eller vælg stemme under 🔊."); }
+        return;
+      }
+      speechSynthesis.cancel();
+      // to korte bidder med en lille pause lyder mere som en rigtig togfører
+      tekst.split(/(?<=[.!?])\s+/).forEach(function (bid, i) {
+        const u = new SpeechSynthesisUtterance(bid);
+        u.voice = st; u.lang = st.lang || "da-DK";
+        u.rate = /natural|neural|online/i.test(st.name) ? 0.96 : 0.9;
+        u.pitch = 1; u.volume = 0.85;
+        setTimeout(function () { speechSynthesis.speak(u); }, 1500 + i * 150);
+      });
     } catch (e) {}
   }
+  function forsinkTekst(sek) { const m = Math.max(0.5, Math.round(sek / 30) / 2); return m === 0.5 ? "et halvt minut" : m === 1 ? "1 minut" : (String(m).replace(".5", "½") + " minutter"); }
   function meddel(tekst, tale) { dingDong(); siger(tale || tekst); sig("🔔 " + tekst); }
 
   // ---------------------------------------------------------------
@@ -1124,12 +1250,26 @@
       sidstFase = noegle;
       if (foer) faseSkift(f);
     }
+    // 🚧 sporarbejde: toget holder ude på strækningen
+    if (iToget() && f.type === "koerer" && f.stop) {
+      const ind = nu() - f.stop.t, tilbage = f.stop.slut - nu(), min = forsinkTekst(f.stop.sek);
+      if (ind > 2500 && ind < 4000) meddel("🚧 Vi holder kort på grund af sporarbejde. Forventet forsinkelse: ca. " + min + ".",
+        "Kære passagerer. Vi holder kort her på grund af sporarbejde. Vi forventer at være cirka " + min + " forsinket. Vi beklager.");
+      if (tilbage < 7000 && tilbage > 5500) meddel("🚂 Sporet er frit igen. Vi kører videre mod " + stNavn(f.til) + ".",
+        "Sporet er frit igen, og vi kører videre mod " + stNavn(f.til) + ". Tak for tålmodigheden.");
+    }
+    // perronen: forsinket tog på vej hertil
+    if (perronNr() >= 0 && f.type === "koerer" && f.stop && (f.til % 5) === perronNr()) {
+      const ind = nu() - f.stop.t;
+      if (ind > 2500 && ind < 4000) meddel("🚧 Vera Express mod " + stNavn(f.til) + " er ca. " + forsinkTekst(f.stop.sek) + " forsinket på grund af sporarbejde.",
+        "Vera Express til " + stNavn(f.til) + " er cirka " + forsinkTekst(f.stop.sek) + " forsinket på grund af sporarbejde. Vi beklager.");
+    }
     // 30 sek før ankomst: "Næste station"
     if (iToget() && f.type === "koerer" && f.t1 - nu() < 30000 && f.t1 - nu() > 28500) {
-      meddel("Næste station: " + stNavn(f.til) + ". Husk dine ting, når du stiger af.", "Næste station, " + stNavn(f.til) + ".");
+      meddel("Næste station: " + stNavn(f.til) + ". Husk dine ting, når du stiger af.", "Næste station: " + stNavn(f.til) + ". Husk at tage dine ting med, når du stiger af.");
     }
     if (f.type === "holder" && f.til - nu() < 25000 && f.til - nu() > 23500 && (iToget() || perronNr() === f.st)) {
-      meddel("Toget kører om lidt. Dørene lukker!", "Dørene lukker. Toget kører om lidt.");
+      meddel("Toget kører om lidt. Dørene lukker!", "Pas på. Dørene lukker. Toget kører om lidt.");
     }
     opdaterSkaerm();
   }, 500);
@@ -1140,16 +1280,21 @@
         const b = minBilletNu();
         const brugt = data.mine.find(function (x) { return x.runde === f.runde && x.til === f.fra; }) ||
           data.mine.find(function (x) { return x.runde === f.runde - 1 && x.til === 5 && f.fra === 0; });
-        if (!b && !erEjer()) {
-          const st = brugt ? brugt.til % 5 : f.fra;
-          gaaUdPaaPerron(st, null, brugt ? "🎫 Konduktøren: Du skulle af her på " + stNavn(st) + ". Velkommen!" : "🎫 Konduktøren: Du har ingen billet til denne tur, så du er sat af på " + stNavn(st) + ".");
+        if (!b && !erPersonale() && brugt) {
+          // man blev siddende efter sin station: hjælpes af med det samme
+          const st = brugt.til % 5;
+          gaaUdPaaPerron(st, null, "🎫 Kontrolløren: Du skulle af her på " + stNavn(st) + ". Velkommen!");
           return;
         }
-        meddel("Velkommen om bord på Vera Express mod " + stNavn(f.til) + ". God tur!", "Velkommen om bord på Vera Express. Næste station, " + stNavn(f.til) + ".");
+        meddel("Velkommen om bord på Vera Express mod " + stNavn(f.til) + ". God tur!", "Velkommen om bord på Vera Express. Næste station er " + stNavn(f.til) + ". Vi ønsker dig en god rejse.");
       }
     }
+    if (f.type === "holder" && iToget() && snydTil && snydTil.st % 5 === f.st && (f.runde === snydTil.runde || (snydTil.st === 5 && f.runde === snydTil.runde + 1)) && !erPersonale() && (!minBilletNu() || snydTil.af)) {
+      snydTil = null;
+      setTimeout(function () { gaaUdPaaPerron(f.st, null, "🎫 Du er sat af på " + stNavn(f.st) + ", fordi du ikke havde en gyldig billet."); }, 2500);
+    }
     if (f.type === "holder" && iToget()) {
-      meddel(stNavn(f.st) + ". Dørene åbnes i højre side.", stNavn(f.st) + ".");
+      meddel(stNavn(f.st) + ". Dørene åbnes i højre side.", "Vi ankommer nu til " + stNavn(f.st) + ". " + stNavn(f.st) + ". Tak fordi du rejste med Vera Express.");
       const b = data.mine.find(function (x) { return x.runde === f.runde && x.til === f.st; }) ||
         (f.st === 0 ? data.mine.find(function (x) { return x.runde === f.runde - 1 && x.til === 5; }) : null);
       if (b) setTimeout(function () { visToast("🚉 Du er fremme i " + stNavn(f.st) + "! Gå ud ad døren i mellemgangen (UDGANG)."); }, 4000);
@@ -1193,9 +1338,9 @@
         if (togForskydning(st) !== 0 || f.type !== "holder" || f.st !== st) { visToast("🚆 Toget er her ikke lige nu. Se afgangstavlen."); return; }
         if (!f.doere) { visToast("🚪 Dørene er lukket – toget kører nu."); return; }
         const b = billetTilDoeren(st);
-        if (b || erEjer()) {
+        if (b || erPersonale()) {
           piip(true);
-          visScan(true, b ? "Billet OK · Vogn " + b.vogn + " · Plads " + b.plads + (b.vogn !== vogn ? " (find vogn " + b.vogn + " inde i toget)" : "") : "👑 Ejer – velkommen om bord");
+          visScan(true, b ? "Billet OK · Vogn " + b.vogn + " · Plads " + b.plads + (b.vogn !== vogn ? " (find vogn " + b.vogn + " inde i toget)" : "") : erEjer() ? "👑 Ejer – velkommen om bord" : "🛡 Personale – god vagt!");
           setTimeout(function () { gaaIndITog(st, b, vogn); }, 650);
         } else {
           piip(false);
@@ -1232,7 +1377,7 @@
     if (typeof saetDig !== "function" || saetDig.tg) return;
     const foer = saetDig;
     saetDig = function (m) {
-      if (m && m.tgPlads && iRum(TOG_ID) && !erEjer()) {
+      if (m && m.tgPlads && iRum(TOG_ID) && !erPersonale()) {
         const b = minBilletNu() || minNaesteBillet();
         if (!b || b.vogn !== m.tgVogn || b.plads !== m.tgPlads) {
           const t = b ? "💺 Det er ikke din plads. Din plads er vogn " + b.vogn + ", plads " + b.plads + " (den lyser guld)." : "💺 Du kan kun sidde på den plads, du har købt billet til.";
@@ -1530,11 +1675,11 @@
     toastEl.classList.remove("vis"); void toastEl.offsetWidth; toastEl.classList.add("vis");
     clearTimeout(visToast.t); visToast.t = setTimeout(function () { toastEl.classList.remove("vis"); }, 4200);
   }
-  function visScan(ok, tekst) {
+  function visScan(ok, tekst, titel) {
     let el = document.getElementById("tg-scan");
     if (!el) { el = document.createElement("div"); el.id = "tg-scan"; document.body.appendChild(el); }
     el.className = ok ? "ok" : "nej";
-    el.innerHTML = "<div class='tg-scan-ik'>" + (ok ? "✔" : "✖") + "</div><div><b>" + (ok ? "Billet scannet" : "Adgang nægtet") + "</b><span>" + esc(tekst) + "</span></div>";
+    el.innerHTML = "<div class='tg-scan-ik'>" + (ok ? "✔" : "✖") + "</div><div><b>" + (titel || (ok ? "Billet scannet" : "Adgang nægtet")) + "</b><span>" + esc(tekst) + "</span></div>";
     el.classList.remove("vis"); void el.offsetWidth; el.classList.add("vis");
     clearTimeout(visScan.t); visScan.t = setTimeout(function () { el.classList.remove("vis"); }, 3200);
   }
@@ -1547,6 +1692,15 @@
       skaerm.addEventListener("click", function (e) {
         const k = e.target.closest("[data-tgs]");
         if (!k) return;
+        if (k.dataset.tgs === "kontrol") { aabnKontrol(); return; }
+        if (k.dataset.tgs === "stemme") {
+          const l = danskeStemmer().map(function (v) { return v.name; }).concat(["ingen"]);
+          const nu_ = valgtStemme(), i = nu_ ? l.indexOf(nu_.name) : l.length - 1, ny = l[(i + 1) % l.length];
+          localStorage.setItem(LOKAL + "stemme", ny);
+          if (ny === "ingen") visToast("🗣 Højttaleren taler ikke – kun ding-dong og tekst." + (l.length === 1 ? " Din browser har ingen dansk stemme." : ""));
+          else { visToast("🗣 Stemme: " + ny.replace(/microsoft|google|\(.*?\)|- danish.*$/gi, "").trim()); lydKlar(); dingDong(); siger("Hej. Det er Vera Express, der taler."); }
+          return;
+        }
         if (k.dataset.tgs === "lyd") { lyd = !lyd; localStorage.setItem(LOKAL + "lyd", lyd ? "til" : "fra"); if (lyd) lydKlar(); else try { speechSynthesis.cancel(); } catch (x) {} opdaterSkaerm(); }
         if (k.dataset.tgs === "lille") { skaerm.classList.toggle("lille"); localStorage.setItem(LOKAL + "lille", skaerm.classList.contains("lille") ? "1" : ""); opdaterSkaerm(); }
         if (k.dataset.tgs === "billet") aabnVindue("mine");
@@ -1558,7 +1712,12 @@
     const b = minBilletNu() || minNaesteBillet();
     let hoved, under;
     if (f.type === "slukket") { hoved = "Ingen afgange lige nu"; under = "Vera Express holder pause"; }
-    else if (f.type === "koerer") { hoved = "Næste station: <b>" + esc(stNavn(f.til)) + "</b>"; under = "Ankomst " + kl(f.t1) + " · om " + omTid(f.t1 - nu()); }
+    else if (f.type === "koerer") {
+      hoved = "Næste station: <b>" + esc(stNavn(f.til)) + "</b>"; under = "Ankomst " + kl(f.t1) + " · om " + omTid(f.t1 - nu());
+      const fs = forsinkelseFoer(f.runde, f.til);
+      if (f.stop && nu() >= f.stop.t && nu() < f.stop.slut) { hoved = "🚧 Toget holder · <b>sporarbejde</b>"; under = "Vi kører videre om " + omTid(f.stop.slut - nu()) + " · ankomst " + esc(stNavn(f.til)) + " " + kl(f.t1); }
+      else if (fs) under += " · <span class='tg-forsinket'>+" + forsinkTekst(fs) + " forsinket</span>";
+    }
     else if (iToget()) { hoved = "<b>" + esc(stNavn(f.st)) + "</b> – toget holder"; under = (f.doere ? "Dørene er åbne · " : "Dørene lukker · ") + "afgang " + kl(f.til) + " (om " + omTid(f.til - nu()) + ")"; }
     else {
       const st = perronNr(), a = naesteAfgange(st, 1)[0];
@@ -1578,7 +1737,7 @@
     skaerm.innerHTML = "<div class='tg-s-top'><span class='tg-s-logo'>VERA <b>EXPRESS</b></span><span class='tg-s-ur'>" + kl(nu()) + "</span></div>" +
       "<div class='tg-s-hoved'>" + hoved + "</div><div class='tg-s-under'>" + under + "</div>" +
       "<div class='tg-s-rute'>" + rute + "</div>" + wc +
-      "<div class='tg-s-bund'>" + billet + "<span></span><button data-tgs='lille' title='Gør skærmen mindre/større'>" + (skaerm.classList.contains("lille") ? "▾" : "▴") + "</button><button data-tgs='lyd' title='Lyd til/fra'>" + (lyd ? "🔊" : "🔇") + "</button></div>";
+      "<div class='tg-s-bund'>" + billet + (erPersonale() && iRum(TOG_ID) ? "<button data-tgs='kontrol' class='tg-s-billet' title='Billetkontrol for ansatte'>📟 Kontrol</button>" : "") + "<span></span><button data-tgs='lille' title='Gør skærmen mindre/større'>" + (skaerm.classList.contains("lille") ? "▾" : "▴") + "</button>" + (lyd ? "<button data-tgs='stemme' title='Skift stemme i højttaleren'>🗣</button>" : "") + "<button data-tgs='lyd' title='Lyd til/fra'>" + (lyd ? "🔊" : "🔇") + "</button></div>";
   }
 
   // ---------------------------------------------------------------
@@ -1678,9 +1837,9 @@
     let h = "<div class='tgx-nu'>" + (f.type === "koerer" ? "🚂 Toget kører nu mod <b>" + esc(stNavn(f.til)) + "</b> (ankomst " + kl(f.t1) + ")" : "🚉 Toget holder på <b>" + esc(stNavn(f.st)) + "</b> (afgang " + kl(f.til) + ")") + "</div>";
     h += "<table class='tgx-tavle'><tr><th>Afgang</th>" + [1, 2, 3, 4, 5].map(function (k) { return "<th>" + esc(stNavn(k).replace("Vera Station", "Vera St.")) + "</th>"; }).join("") + "</tr>";
     naesteAfgange(0, 6).forEach(function (a) {
-      h += "<tr><td><b>" + kl(a.afgang) + "</b></td>" + [1, 2, 3, 4, 5].map(function (k) { return "<td>" + kl(ankomst(a.runde, k)) + "</td>"; }).join("") + "</tr>";
+      h += "<tr><td><b>" + kl(a.afgang) + "</b></td>" + [1, 2, 3, 4, 5].map(function (k) { const fs = forsinkelseFoer(a.runde, k); return "<td" + (fs ? " class='tg-forsinket' title='Sporarbejde: +" + forsinkTekst(fs) + "'>" : ">") + kl(ankomst(a.runde, k)) + (fs ? " 🚧" : "") + "</td>"; }).join("") + "</tr>";
     });
-    h += "</table><p class='tgx-hjaelp'>Hele turen rundt tager " + Math.round(rundeLaengde() / 60000) + " min. Toget holder " + Math.round(cfg.ophold) + " sek på hver station, og man kan stige på i " + Math.round(cfg.ombord / 60) + " min på Vera Station.</p>";
+    h += "</table><p class='tgx-hjaelp'>Hele turen rundt tager " + Math.round(rundeLaengde() / 60000) + " min. Toget holder " + Math.round(cfg.ophold) + " sek på hver station, og man kan stige på i " + Math.round(cfg.ombord / 60) + " min på Vera Station." + (cfg.spor !== false ? " 🚧 = sporarbejde, toget er lidt forsinket." : "") + "</p>";
     el.innerHTML = h;
   }
   function tegnBilletter(el, sted) {
@@ -1895,7 +2054,13 @@
         "<label>Rejsetid mellem to stationer (minutter)<input type='number' min='1' max='60' step='0.5' id='tgp-rejse' value='" + (cfg.rejse / 60) + "'></label>" +
         "<label>Ophold på hver station (minutter)<input type='number' min='0.5' max='15' step='0.5' id='tgp-ophold' value='" + (cfg.ophold / 60) + "'></label>" +
         "<p class='tgp-note'>Når du gemmer, starter en ny tur med det samme på Vera Station. Billetter til ture, der ikke er kørt endnu, bliver afbestilt, og gæsterne får deres Glimt tilbage.</p>" +
-        (erEjer() ? "<button data-tgp='gemplan' class='tgp-gem'>💾 Gem køreplan</button>" : "") + "</div>";
+        (erEjer() ? "<button data-tgp='gemplan' class='tgp-gem'>💾 Gem køreplan</button>" : "") + "</div>" +
+        "<div class='tgp-boks'><h4>🚧 Sporarbejde og forsinkelser</h4>" +
+        "<label class='tgp-flue'><input type='checkbox' id='tgp-spor'" + (cfg.spor !== false ? " checked" : "") + (erEjer() ? "" : " disabled") + "> Tilfældigt sporarbejde (ca. hver 3. tur holder toget stille et stykke tid)</label>" +
+        (erEjer() ? "<p>Lav sporarbejde på næste strækning: " + [30, 60, 90, 120].filter(function (x) { return x <= Math.max(30, cfg.ombord - 40); })
+          .map(function (x) { return "<button class='tgp-lille' data-tgp='forsink' data-sek='" + x + "'>" + (x / 60 + "").replace("0.5", "½").replace(".5", "½") + " min</button>"; }).join(" ") + "</p>" : "") +
+        "<p class='tgp-note'>Toget stopper midt på strækningen, højttaleren fortæller om sporarbejdet, og afgangstavlerne viser forsinkelsen. Billetterne gælder stadig. Højst én forsinkelse pr. tur, og højst stig-på-tiden minus 40 sek (lige nu " + Math.max(0, cfg.ombord - 40) + " sek), så næste tur kan køre til tiden.</p>" +
+        (naesteStop() ? "<p>🚧 Næste sporarbejde: " + esc(naesteStop()) + "</p>" : "") + "</div>";
     } else if (pUnder === "billetter") {
       h += "<div class='tgp-boks'><h4>🎟 Billetter</h4><table class='tgp-tabel'><tr><th>Afgang</th><th>Gæst</th><th>Rejse</th><th>Vogn/plads</th><th>Pris</th><th>Scannet</th><th></th></tr>" +
         (alle.length ? alle.slice().sort(function (a, b) { return afgang(b.runde, b.fra) - afgang(a.runde, a.fra); }).map(function (b) {
@@ -1933,6 +2098,7 @@
     if (hvad === "gaa") { try { ejerVindue.hidden = true; } catch (x) {} gaaUdPaaPerron(+k.dataset.st, 2, ""); }
     else if (hvad === "ind") { try { ejerVindue.hidden = true; } catch (x) {} gaaIndITog(0, null, 3); }
     else if (hvad === "aktiv") gemCfg({ aktiv: !cfg.aktiv });
+    else if (hvad === "forsink") forsinkNu(+k.dataset.sek);
     else if (hvad === "gemplan") {
       const v = function (id) { return Math.max(0.5, parseFloat(document.getElementById(id).value) || 1); };
       gemCfg({ ombord: Math.round(v("tgp-ombord") * 60), rejse: Math.round(v("tgp-rejse") * 60), ophold: Math.round(v("tgp-ophold") * 60), nyStart: true });
@@ -1955,6 +2121,7 @@
   document.addEventListener("change", function (e) {
     const sek = document.getElementById("tg-panel");
     if (!sek || !sek.contains(e.target)) return;
+    if (e.target.id === "tgp-spor") { gemCfg({ spor: e.target.checked }); return; }
     const g = gratisValg;
     if (e.target.id === "tgp-g-fra") { g.fra = +e.target.value; g.runde = null; }
     else if (e.target.id === "tgp-g-til") g.til = +e.target.value;
@@ -1965,6 +2132,36 @@
     e.target.blur();
     tegnPanel();
   });
+  // næste strækning, hvor toget kan nå at holde (midten er mindst 15 sek væk), og hvor der ikke allerede har været sporarbejde i runden
+  function forsinkSted() {
+    const r0 = rundeNu();
+    for (let r = r0 - 1; r <= r0 + 2; r++) {
+      let brugt = false;
+      for (let k = 0; k < 5; k++) if (forsinkelse(r, k) && afgang(r, k) + cfg.rejse * 500 <= nu()) brugt = true;
+      if (brugt) continue;
+      for (let k = 0; k < 5; k++) if (afgang(r, k) + cfg.rejse * 500 > nu() + 15000) return { runde: r, k: k };
+    }
+    return null;
+  }
+  function naesteStop() {
+    const r0 = rundeNu();
+    for (let r = r0 - 1; r <= r0 + 3; r++) for (let k = 0; k < 5; k++) {
+      const d = forsinkelse(r, k);
+      if (d && afgang(r, k) + cfg.rejse * 500 + d * 1000 > nu()) return stNavn(k) + " → " + stNavn(k + 1) + " kl. " + kl(afgang(r, k) + cfg.rejse * 500) + " (" + forsinkTekst(d) + ")";
+    }
+    return "";
+  }
+  function forsinkNu(sek) {
+    const st = forsinkSted();
+    if (!st) { pFejl = "Der er ingen strækning lige nu, hvor toget kan nå at holde."; tegnPanel(); return; }
+    const ok = function () { visToast("🚧 Sporarbejde mellem " + stNavn(st.k) + " og " + stNavn(st.k + 1) + ": " + forsinkTekst(sek) + " forsinkelse."); pFejl = ""; tegnPanel(); };
+    if (!online()) {
+      cfg.ekstra = (cfg.ekstra || []).filter(function (x) { return x.runde >= rundeNu() - 1 && x.runde !== st.runde; }).concat([{ runde: st.runde, k: st.k, sek: sek }]);
+      localStorage.setItem(LOKAL + "cfg", JSON.stringify(cfg)); ok(); return;
+    }
+    kald("hv_tog_forsink", { p_runde: st.runde, p_k: st.k, p_sek: sek }).then(function (r) { if (r && r.cfg) cfg = Object.assign({}, cfg, r.cfg); ok(); })
+      .catch(function (er) { pFejl = manglerDb(er) ? DB_FEJL : er.message; tegnPanel(); });
+  }
   function gemCfg(aendr) {
     const ny = Object.assign({}, cfg, aendr);
     if (aendr.nyStart || aendr.aktiv === true) ny.start = nu();
@@ -2008,6 +2205,19 @@
 #tg-toast.vis{opacity:1;transform:translate(-50%,0)}
 #tg-scan{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;z-index:95;display:flex;gap:14px;align-items:center;background:#fbf4e4;border:3px solid #3bbf6a;border-radius:16px;padding:14px 20px;font-family:Georgia,serif;box-shadow:0 12px 30px rgba(0,0,0,.45);transition:.25s;pointer-events:none;max-width:420px}
 #tg-scan.nej{border-color:#d63a3a}
+#tg-kontrol{position:fixed;right:18px;top:120px;z-index:96;width:min(420px,92vw);max-height:70vh;overflow:auto;background:#fbf4e4;border:3px solid #c9a04a;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.45);font-family:Georgia,serif;color:#3a1a14}
+#tg-kontrol .tg-k-krop{padding:10px 14px}
+.tg-k-hjaelp{font-size:12px;color:#6b4a3a;margin:0 0 8px}
+.tg-k-linje{display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px dashed #e0cfa8;font-size:13px}
+.tg-k-linje b{min-width:90px}
+.tg-k-linje span{flex:1}
+.tg-k-ok{color:#2b7a3d}.tg-k-nej{color:#b3261e;font-weight:bold}.tg-k-graa{color:#888}
+.tg-k-linje button,.tg-k-igen{background:#7b2433;color:#fff6d6;border:1px solid #c9a04a;border-radius:8px;padding:4px 10px;cursor:pointer;font-family:Georgia,serif}
+.tg-k-igen{margin-top:10px}
+.tg-k-fejl{color:#b3261e}.tg-k-tom{color:#888;font-style:italic}
+
+.tgp-flue{display:flex!important;gap:8px;align-items:center;flex-direction:row!important;justify-content:flex-start!important;text-align:left}
+.tg-forsinket{color:#ff8a7a;font-weight:bold}
 #tg-scan.vis{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #tg-scan .tg-scan-ik{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#fff;background:#3bbf6a;flex:none}
 #tg-scan.nej .tg-scan-ik{background:#d63a3a}
@@ -2144,5 +2354,113 @@
   document.head.appendChild(st);
 
   // til test og andre filer
-  window.veraExpress = { centrer: centrerPaaFigur, fase: fase, cfg: function () { return cfg; }, data: function () { return data; }, gaaIndITog: gaaIndITog, gaaUdPaaPerron: gaaUdPaaPerron, aabnVindue: aabnVindue, saetCfg: function (c) { cfg = Object.assign(cfg, c); } };
+
+  // ---------------------------------------------------------------
+  //  📟 Billetkontrol for ansatte (ejeren + alle ansatte, fx Togkontrollør)
+  // ---------------------------------------------------------------
+  let kData = null, kFejl = "", kHenter = false;
+  function gaesterIToget() {
+    try { return Object.values(ANDRE_SPILLERE).filter(function (g) { return g.rumId === TOG_ID; }).map(function (g) { return g.navn; }); } catch (e) { return []; }
+  }
+  function aabnKontrol() {
+    let v = document.getElementById("tg-kontrol");
+    if (!v) {
+      v = document.createElement("div"); v.id = "tg-kontrol";
+      v.innerHTML = "<div class='tg-v-top'><b>📟 Billetkontrol</b><button class='tg-v-luk'>✕</button></div><div class='tg-k-krop'></div>";
+      document.body.appendChild(v);
+      v.querySelector(".tg-v-luk").addEventListener("click", function () { v.remove(); });
+      v.addEventListener("click", function (e) {
+        const b = e.target.closest("[data-tgk]");
+        if (!b) return;
+        if (b.dataset.tgk === "igen") hentKontrol();
+        if (b.dataset.tgk === "af") afsaet(b.dataset.navn);
+      });
+    }
+    hentKontrol();
+  }
+  function hentKontrol() {
+    const navne = gaesterIToget();
+    if (!online()) { kData = { gaester: navne.map(function (n) { return { navn: n }; }), offline: true }; tegnKontrol(); return; }
+    kHenter = true; tegnKontrol();
+    kald("hv_tog_kontrol", { p_navne: navne }).then(function (r) { kData = r; kFejl = ""; })
+      .catch(function (e) { kFejl = manglerDb(e) ? DB_FEJL : e.message; })
+      .finally(function () { kHenter = false; tegnKontrol(); });
+  }
+  function naesteSt() { if (!kData) return 1; return kData.fra != null ? kData.fra + 1 : (kData.st || 0) + 1; }
+  function afsaet(navn) {
+    if (!online() || !kData) return;
+    kald("hv_tog_afsaet", { p_navn: navn, p_runde: kData.runde, p_st: naesteSt() })
+      .then(function () { visToast("🎫 " + navn + " bliver sat af i " + stNavn(naesteSt() % 5) + "."); try { window.sig(figur, mig(), navn + ", du har ingen gyldig billet. Du skal af på næste station 🎫"); } catch (x) {} hentKontrol(); })
+      .catch(function (e) { kFejl = e.message; tegnKontrol(); });
+  }
+  function tegnKontrol() {
+    const v = document.getElementById("tg-kontrol");
+    if (!v) return;
+    const k = v.querySelector(".tg-k-krop");
+    let h = "<p class='tg-k-hjaelp'>Gæsterne i toget lige nu. ✔ = gyldig billet til strækningen. Har en gæst ingen billet, kan du sætte gæsten af på næste station (" + esc(stNavn(naesteSt() % 5)) + ").</p>";
+    if (kFejl) h += "<p class='tg-k-fejl'>" + esc(kFejl) + "</p>";
+    const l = (kData && kData.gaester) || [];
+    if (!l.length) h += "<p class='tg-k-tom'>" + (kHenter ? "Henter …" : "Der er ingen andre gæster i toget.") + "</p>";
+    h += l.map(function (g) {
+      let st, knap = "";
+      if (kData.offline) st = "<span class='tg-k-graa'>kræver serveren</span>";
+      else if (g.ejer) st = "<span class='tg-k-ok'>👑 Ejer</span>";
+      else if (g.billet) st = "<span class='tg-k-ok'>✔ Vogn " + g.billet.vogn + " · plads " + g.billet.plads + " · til " + esc(stNavn(g.billet.til % 5)) + "</span>";
+      else if (g.afsat) st = "<span class='tg-k-nej'>🚉 Sættes af</span>";
+      else { st = "<span class='tg-k-nej'>✖ Ingen billet</span>"; knap = "<button data-tgk='af' data-navn='" + esc(g.navn) + "'>Sæt af</button>"; }
+      return "<div class='tg-k-linje'><b>" + esc(g.navn) + (g.ansat && !g.ejer ? " 🛡" : "") + "</b>" + st + knap + "</div>";
+    }).join("");
+    h += "<button data-tgk='igen' class='tg-k-igen'>🔄 Tjek igen</button>";
+    k.innerHTML = h;
+  }
+
+  // ---------------------------------------------------------------
+  //  🎫 Det nye job: Togkontrollør (samme opsætning som Biograf medhjælper i js/vera-cinema.js)
+  // ---------------------------------------------------------------
+  const TK_SKILT = "togkontrol";
+  const TK_JOB_KAN = ["🚂 Får 🛡-knappen med fanen 🚂 Vera Express (køreplan, billetter, WC)",
+    "📟 Får knappen 📟 Kontrol i toget og tjekker passagerernes billetter",
+    "🚉 Kan sætte gæster uden billet af på næste station",
+    "🎫 Hjælper gæsterne med at finde deres vogn og plads",
+    "💼 Får løn hver mandag som de andre ansatte"];
+  vent(function () { return typeof SKILTE !== "undefined" && typeof ANSAT_SKILTE !== "undefined"; }, function () {
+    if (!SKILTE.some(function (sk) { return sk.id === TK_SKILT; })) {
+      let efter = SKILTE.findIndex(function (sk) { return sk.id === "festivalvagt"; });
+      if (efter < 0) efter = SKILTE.findIndex(function (sk) { return sk.id === "biografhjaelper"; });
+      if (efter < 0) efter = SKILTE.length - 1;
+      SKILTE.splice(efter + 1, 0, { id: TK_SKILT, navn: "Togkontrollør", tekst: "Tjekker billetter i Vera Express og hjælper passagererne.",
+        fil: "billeder/skilte/togkontrollor.png" });
+    }
+    if (ANSAT_SKILTE.indexOf(TK_SKILT) < 0) ANSAT_SKILTE.push(TK_SKILT);
+    if (typeof JOB_KAN !== "undefined") JOB_KAN[TK_SKILT] = TK_JOB_KAN.concat(typeof PERSONALE_KAN !== "undefined" ? PERSONALE_KAN : []);
+  });
+  vent(function () { return typeof JOB_BESKRIVELSE !== "undefined" && typeof SKILTE !== "undefined"; }, function () {
+    JOB_BESKRIVELSE[TK_SKILT] = "Som togkontrollør kører du med Vera Express og tjekker passagerernes billetter. Tryk 📟 Kontrol på skærmen i toget for at se, hvem der har billet. Gæster uden billet kan du sætte af på næste station. Du hjælper også gæsterne med at finde deres vogn og plads og holder øje med billetterne i fanen 🚂 Vera Express.";
+    SKILTE.forEach(function (sk) { if (sk.id === TK_SKILT) sk.beskrivelse = JOB_BESKRIVELSE[TK_SKILT]; });
+  });
+  vent(function () { return typeof ROLLE_FANER !== "undefined" && typeof ROLLE_NAVN !== "undefined"; }, function () {
+    function giv() {
+      const fra = (ROLLE_FANER.staff || ["guide", "mitjob", "staffchat"]).filter(function (f) { return f !== "beskeder"; });
+      if (!ROLLE_FANER[TK_SKILT]) ROLLE_FANER[TK_SKILT] = [];
+      const l = ROLLE_FANER[TK_SKILT];
+      fra.concat(["tog"]).forEach(function (f) { if (l.indexOf(f) < 0) l.push(f); });
+      if (l.indexOf("guide") > 0) { l.splice(l.indexOf("guide"), 1); l.unshift("guide"); }
+      ROLLE_NAVN[TK_SKILT] = "🛡️ Tog-panel";
+    }
+    giv();
+    setInterval(giv, 2000);
+  });
+  vent(function () { return typeof ROLLE_GUIDE !== "undefined"; }, function () {
+    ROLLE_GUIDE[TK_SKILT] = "Du er togkontrollør. Gå til Vera Station (stueetagen) og stig på toget – ansatte kommer altid ind. I toget trykker du 📟 Kontrol på skærmen øverst for at tjekke billetterne. I fanen 🚂 Vera Express ser du alle billetter.";
+  });
+  vent(function () { return typeof STAFF_RANG !== "undefined"; }, function () {
+    if (STAFF_RANG.some(function (r) { return r[0] === TK_SKILT; })) return;
+    const i = STAFF_RANG.findIndex(function (r) { return r[0] === "andet"; });
+    STAFF_RANG.splice(i < 0 ? STAFF_RANG.length : i, 0, [TK_SKILT, "🎫 Togkontrollør"]);
+  });
+  vent(function () { return typeof VS_KATEGORIER !== "undefined"; }, function () {
+    if (!VS_KATEGORIER.some(function (k) { return k[0] === TK_SKILT; })) VS_KATEGORIER.push([TK_SKILT, "🎫", "Togkontrollør"]);
+    if (typeof JOB_KAN !== "undefined" && JOB_KAN[TK_SKILT] && JOB_KAN[TK_SKILT].indexOf("📅 Kan skrive sig på vagter i vagtskemaet") < 0) JOB_KAN[TK_SKILT].push("📅 Kan skrive sig på vagter i vagtskemaet");
+  });
+  window.veraExpress = { kasket: function (dx, dy, sk) { KASKET_DX = dx; KASKET_DY = dy; KASKET_S = sk; }, kontrol: KONTROL, centrer: centrerPaaFigur, fase: fase, cfg: function () { return cfg; }, data: function () { return data; }, gaaIndITog: gaaIndITog, gaaUdPaaPerron: gaaUdPaaPerron, aabnVindue: aabnVindue, saetCfg: function (c) { cfg = Object.assign(cfg, c); } };
 })();
