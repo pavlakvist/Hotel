@@ -685,3 +685,13 @@ document.head.appendChild(forklaringStil);
   s.src = "js/vera-express.js?t=" + Math.floor(Date.now() / 600000);   // hentes altid frisk
   document.body.appendChild(s);
 })();
+
+// 📰 Hello Vera Hotelavis (js/hotelavis.js): ejeren laver avisen i Ejerpanel → 🎉 Events → 📰 Hotelavis med en stor
+// avis-editor (frit design, tekster, billeder, figurer, emojier, skrifttyper, farver, spalter, op til 40 sider).
+// 🚀 Udgiv → alle spillere kan læse den i appen 📰 Hotelavis på telefonen. Kræver database-69-hotelavis.sql.
+(function () {
+  if (document.querySelector("script[src^='js/hotelavis.js']")) return;
+  const s = document.createElement("script");
+  s.src = "js/hotelavis.js?t=" + Math.floor(Date.now() / 600000);   // hentes altid frisk
+  document.body.appendChild(s);
+})();
