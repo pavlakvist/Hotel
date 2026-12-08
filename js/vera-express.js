@@ -1714,6 +1714,7 @@
     try {
       const st = perronNr();
       if (st >= 0) {
+        if (figur.rute && figur.rute.length) return;          // man stiger kun på, når man er gået hen til døren (ikke når man går forbi)
         const fe = figurFelt(), noegle = st + ":" + fe.x + "," + fe.y;
         if (noegle === sidstFelt) return;
         sidstFelt = noegle;
@@ -1996,6 +1997,8 @@
         if (perronNr() >= 0) {
           try { figur.x = 2; figur.y = 4; figur.retning = "ned-hoejre"; } catch (e) {}
           const st = STATIONER[perronNr()];
+          // 👑 ejeren skal aldrig vente: toget kommer med det samme (kun for hende)
+          if (erEjer()) { const pn = perronNr(); setTimeout(function () { const f = fase(); if (perronNr() === pn && !(f.type === "holder" && f.st === pn && f.doere && f.til - nu() > 8000)) ejerKoerNu(pn); }, 300); }
           setTimeout(function () {
             sig(perronNr() === 0 ? "🚂 Velkommen til Vera Station! Køb billet i billetautomaten eller i appen Transport. Gå hen til en åben togdør, så scannes billetten automatisk."
               : "🚉 Velkommen til " + st.navn + "! " + st.om + " Gå gennem porten forrest på perronen for at komme ind i byen. Toget videre kører fra denne perron.");
@@ -2802,6 +2805,12 @@
 .tga-app .tgx-afg .valgt,.tga-app .tgx-v.valgt{background:#1d3a6e;border-color:#c9a04a}
 .tga-app .tgx-koeb{background:linear-gradient(#3f7fd0,#1d3a6e)}
 .tga-app .tgx-tom button{background:#1d3a6e}
+
+.bs-stop{display:flex;align-items:center;gap:10px;margin-top:6px}
+.bs-stop button{background:radial-gradient(#ff5a5a,#b0182a);color:#fff;border:3px solid #ffd166;border-radius:22px;padding:6px 18px;font-size:16px;font-weight:bold;font-family:Georgia,serif;cursor:pointer;box-shadow:0 0 10px rgba(255,60,60,.5)}
+.bs-stop small{font-size:12px;color:#cfe0ff}
+.bs-stop-lys{background:#b0182a;color:#fff;border-radius:10px;padding:4px 12px;font-weight:bold;animation:bsblink 1s infinite}
+@keyframes bsblink{50%{opacity:.55}}
 `;
   const st = document.createElement("style");
   st.id = "vera-express-css";
@@ -3305,6 +3314,10 @@
     ctx.fillText(tekst, tw > w - 56 ? u + w - 48 - ((tid / 25) % (tw + w - 48)) : u + 6, -vh + 16.5);
     ctx.restore();
     ctx.fillStyle = "#ffd166"; ctx.textAlign = "right"; ctx.fillText(kl(nu()), u + w - 4, -vh + 16.5); ctx.textAlign = "start";
+    if (f.type === "koerer" && stopTrykket({ runde: f.runde, st: f.til })) {
+      ctx.fillStyle = "#b0182a"; ctx.fillRect(u - 70, -vh + 6, 62, 20);
+      ctx.fillStyle = (Math.floor(tid / 500) % 2) ? "#ffdede" : "#ff5a5a"; ctx.font = "bold 12px 'Courier New', monospace"; ctx.fillText("STOPPER", u - 66, -vh + 16.5);
+    }
     // gul gelænderstang langs loftet
     ctx.fillStyle = "#e3b23c"; ctx.fillRect(0, -vh + 32, BUS_B * 48, 3);
     ctx.restore();
@@ -3429,13 +3442,26 @@
 
   // ---------- rejsen: meddelelser, ind og ud ----------
   let bSidstFase = "";
+  // 🔴 STOP: man skal trykke STOP under turen for at kunne stå af ved næste stoppested
+  let busStop = null, busIndVed = null;          // { runde, til }  /  { runde, st }
+  function stopTrykket(f) { return !!(busStop && f && busStop.runde === f.runde && busStop.til % 5 === f.st % 5); }
+  function trykStop() {
+    const f = bFase();
+    if (!iBussen() || f.type !== "koerer") return;
+    if (stopTrykket({ runde: f.runde, st: f.til })) return;
+    busStop = { runde: f.runde, til: f.til };
+    try { if (lydKlar() && lyd && ac.state === "running") { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35); } } catch (e) {}
+    chauffoerSiger("Det er modtaget – vi stopper ved " + bsNavn(f.til) + " 👍");
+    visToast("🔴 STOP – bussen stopper ved " + bsNavn(f.til) + ".");
+    tegnBusSkaerm();
+  }
   function busMeddel(tekst, tale) { dingDong(); siger(tale || tekst); sig("🔔 " + tekst); }
   setInterval(function () {
     const f = bFase();
     const noegle = f.type + "|" + (f.st != null ? f.st : f.til) + "|" + f.runde;
     if (noegle !== bSidstFase) { const foer = bSidstFase; bSidstFase = noegle; if (foer) busFaseSkift(f); }
     if (iBussen() && f.type === "koerer" && f.t1 - nu() < 20000 && f.t1 - nu() > 18500)
-      busMeddel("Næste stop: " + bsNavn(f.til) + (f.til === 5 ? " – endestation" : "") + ".", "Næste stop. " + bsNavn(f.til) + ".");
+      busMeddel("Næste stop: " + bsNavn(f.til) + (f.til === 5 ? " – endestation" : stopTrykket({ runde: f.runde, st: f.til }) ? " – bussen stopper" : " – tryk 🔴 STOP, hvis du skal af") + ".", "Næste stop. " + bsNavn(f.til) + ".");
     if (f.type === "holder" && f.til - nu() < 12000 && f.til - nu() > 10500 && (iBussen() || stopNr() === f.st)) {
       if (iBussen()) chauffoerSiger("Vi kører om lidt – pas på dørene 🚪");
       else visToast("🚌 Bussen kører om lidt. Skynd dig, hvis du skal med!");
@@ -3450,7 +3476,9 @@
     }
     if (f.type !== "holder") return;
     const ende = f.st === 0;
-    busMeddel(bsNavn(f.st) + (ende ? ". Endestation – alle bedes stige af." : ". Dørene åbner."), bsNavn(f.st) + (ende ? ". Endestation. Alle bedes stige af. Tak for turen." : "."));
+    if (ende) busMeddel(bsNavn(f.st) + ". Endestation – alle bedes stige af.", bsNavn(f.st) + ". Endestation. Alle bedes stige af. Tak for turen.");
+    else if (stopTrykket(f)) busMeddel(bsNavn(f.st) + ". Dørene åbner.", bsNavn(f.st) + ".");
+    else sig("🚌 " + bsNavn(f.st) + ". Du trykkede ikke STOP, så dørene åbner ikke for dig her. Tryk 🔴 STOP på skærmen, inden I når det stop, du skal af ved.");
     if (busSnyd && busSnyd.st % 5 === f.st && !erPersonale()) {
       busSnyd = null;
       setTimeout(function () { gaaUdPaaStop(f.st, 1, "🎫 Du er sat af ved " + bsNavn(f.st) + ", fordi du ikke havde en gyldig busbillet."); }, 2500);
@@ -3463,6 +3491,7 @@
   let busFra = -1, busTid = 0;
   function gaaIndIBus(st, idx) {
     busTid = Date.now(); busFra = -2;
+    { const f = bFase(); busIndVed = f.type === "holder" ? { runde: f.runde, st: f.st } : null; }
     try { gaaTilVaerelse(BUS_ID); } catch (e) { console.warn(e); }
     try { figur.x = BUS_INDE[idx]; figur.y = 1; figur.rute = []; figur.retning = "ned-venstre"; } catch (e) {}
     centrerPaaFigur(true);
@@ -3492,6 +3521,7 @@
         if (iBusPort(x, y)) { fraStoppestedet(st); return; }
       }
       if (st >= 0) {
+        if (figur.rute && figur.rute.length) return;          // man stiger kun på, når man er gået hen til døren (ikke når man går forbi)
         const fe = figurFelt(), noegle = st + ":" + fe.x + "," + fe.y;
         if (noegle === bSidstFelt) return;
         bSidstFelt = noegle;
@@ -3527,6 +3557,14 @@
         if (idx < 0) return;
         const f = bFase();
         if (f.type !== "holder" || !f.doere) { visToast(f.type === "koerer" ? "🚪 Dørene er lukket, mens bussen kører. Tryk STOP – vi holder ved næste stoppested." : "🚪 Dørene er lukket."); try { figur.y = 1; } catch (e) {} return; }
+        const endestation = f.st === 0 && !(busIndVed && busIndVed.runde === f.runde && busIndVed.st === 0);
+        const stegPaaHer = busIndVed && busIndVed.runde === f.runde && busIndVed.st === f.st;
+        if (!endestation && !stegPaaHer && !stopTrykket(f)) {
+          visToast("🔴 Du trykkede ikke STOP, så chaufføren åbnede ikke dørene her. Tryk STOP på skærmen, inden I når dit stop.");
+          try { figur.y = 1; } catch (e) {}
+          return;
+        }
+        busStop = null;
         gaaUdPaaStop(f.st, idx, "🚏 Velkommen til " + bsNavn(f.st) + "!");
       }
     } catch (e) {}
@@ -3552,6 +3590,7 @@
         if (h === "ejernu") busKoerNu(stopNr());
         else if (h === "ejerfrem") busSpringFrem();
         else if (h === "ejernormal") busNormal();
+        else if (h === "stop") trykStop();
         else if (h === "koeb") aabnBusVindue("koeb");
         else if (h === "mine") aabnBusVindue("mine");
         else if (h === "lyd") { lyd = !lyd; localStorage.setItem(LOKAL + "lyd", lyd ? "til" : "fra"); if (lyd) lydKlar(); else try { speechSynthesis.cancel(); } catch (x) {} tegnBusSkaerm(); }
@@ -3577,6 +3616,7 @@
       "<div class='tg-s-hoved'>" + hoved + "</div><div class='tg-s-under'>" + under + "</div><div class='tg-s-rute'>" + rute + "</div>" +
       (erEjer() ? "<div class='tg-s-ejer'>" + (st >= 0 && !(f.type === "holder" && f.st === st && f.doere) ? "<button data-bss='ejernu'>👑 Kør nu</button>" : "") +
         (iBussen() ? "<button data-bss='ejerfrem'>⏩ Spring frem</button>" : "") + (busEjerStart != null ? "<button data-bss='ejernormal'>🕒 Normal køreplan</button>" : "") + "</div>" : "") +
+      (iBussen() && f.type === "koerer" ? (stopTrykket({ runde: f.runde, st: f.til }) ? "<div class='bs-stop'><span class='bs-stop-lys'>🔴 STOPPER ved " + esc(bsNavn(f.til)) + "</span></div>" : "<div class='bs-stop'><button data-bss='stop'>🔴 STOP</button><small>Tryk, hvis du skal af ved " + esc(bsNavn(f.til)) + "</small></div>") : "") +
       "<div class='tg-s-bund'>" + billet + "<span></span><button data-bss='lyd' title='Lyd til/fra'>" + (lyd ? "🔊" : "🔇") + "</button></div>";
   }
 
@@ -3782,6 +3822,8 @@
           }, 80);
           centrerPaaFigur(true);
           busHent(true);
+          // 👑 ejeren skal aldrig vente: bussen kommer med det samme (kun for hende)
+          if (st >= 0 && erEjer()) setTimeout(function () { const f = bFase(); if (stopNr() === st && !(f.type === "holder" && f.st === st && f.doere && f.til - nu() > 8000)) busKoerNu(st); }, 300);
         } else if (iBy() && fra >= 100) {
           figur.rute = []; figur.x = BY_BUS_X - 1; figur.y = BY_BUS_Y[0]; figur.retning = "op-venstre";
           centrerPaaFigur(true);
@@ -3844,5 +3886,5 @@
   }, function () { try { lavBussen(); } catch (e) { console.warn("BUS", e); } });
 
   window.veraExpress = { tilByen: function (i) { tilByen(i); }, kasket: function (dx, dy, sk) { KASKET_DX = dx; KASKET_DY = dy; KASKET_S = sk; }, kontrol: KONTROL, centrer: centrerPaaFigur, fase: fase, cfg: function () { return cfg; }, data: function () { return data; }, gaaIndITog: gaaIndITog, gaaUdPaaPerron: gaaUdPaaPerron, aabnVindue: aabnVindue, saetCfg: function (c) { cfg = Object.assign(cfg, c); },
-    bus: { saetCfg: function (c) { bcfg = Object.assign(bcfg, c); }, tilStop: tilStoppestedet, indIBus: gaaIndIBus, udPaaStop: gaaUdPaaStop, fase: bFase, koeb: busKoeb, aabn: aabnBusVindue, data: function () { return bdata; }, koerNu: busKoerNu, frem: busSpringFrem, kontrol: BKONTROL } };
+    bus: { saetCfg: function (c) { bcfg = Object.assign(bcfg, c); }, tilStop: tilStoppestedet, indIBus: gaaIndIBus, udPaaStop: gaaUdPaaStop, fase: bFase, koeb: busKoeb, aabn: aabnBusVindue, data: function () { return bdata; }, koerNu: busKoerNu, frem: busSpringFrem, kontrol: BKONTROL, stop: trykStop } };
 })();
