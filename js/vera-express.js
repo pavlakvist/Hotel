@@ -5,7 +5,7 @@
 //  - 4 destinationer: Vinterby, Vera Island, Mystik By og Vera By (hver med sin egen perron).
 //  - Vognene: 1-2 Passagervogn (2 ⭐), 3 Restaurantvogn (4 ⭐), 4 Loungevogn (6 ⭐), 5 Panoramavogn (10 ⭐).
 //    En billet koster 1 ⭐ + vognens pris, og en vinduesplads koster 4 ⭐ ekstra.
-//  - Billetten købes i appen "Vera-tog" (hentes gratis i App Butik) eller i billetautomaten.
+//  - Billetten købes i appen "Transport" (hentes gratis i App Butik; hed før "Vera-tog") eller i billetautomaten.
 //  - Billetten scannes automatisk i togets dør. Uden billet kommer man ikke ind,
 //    og man kan kun sidde på den plads, man har købt (ejeren må alt).
 //  - Inde i toget: landskabet suser forbi vinduerne, toget gynger, og skærmene viser
@@ -304,14 +304,21 @@
     { id: "tb-stjernetaarn", navn: "Stjernetårn", felter: [2, 2], ankre: [[222, 776], [222, 776], [222, 776], [222, 776]] },
     { id: "tb-byur", navn: "Torveur", ankre: [[126, 619], [126, 619], [126, 619], [126, 619]] },
     { id: "tb-avisbod", navn: "Aviskiosk", felter: [2, 1], ankre: [[222, 469], [126, 469], [222, 469], [126, 469]] },
+    // 🚌 bussen
+    { id: "bus-saede", navn: "Bussæde i blå fløjl", saede: 30, centrer: true, ankre: [[126, 352], [126, 352], [126, 352], [126, 352]] },
+    { id: "bus-foerersaede", navn: "Chaufførsæde", saede: 32, centrer: true, ankre: [[126, 390], [126, 390], [126, 390], [126, 390]] },
+    { id: "bus-instrument", navn: "Rat og instrumentbræt", ankre: [[126, 360], [126, 360], [126, 360], [126, 360]] },
+    { id: "bus-stempel", navn: "Billetstempel", ankre: [[126, 375], [126, 375], [126, 375], [126, 375]] },
+    { id: "bus-laeskur", navn: "Læskur", felter: [3, 1], ankre: [[318, 624], [126, 624], [318, 624], [126, 624]] },
+    { id: "bus-skilt", navn: "Busstoppested-skilt", ankre: [[126, 589], [126, 589], [126, 589], [126, 589]] },
   ];
   // punkter i billederne (fra 3D-programmet): skærmens hjørner, urets midte, WC-lampen, pladsnummeret
-  const TG_MAERKER = /*MAERKER*/{"tg-saede":[{"nummer":[160.9,109.8]},{"nummer":[91.1,109.8]},{"nummer":[91.1,144.7]},{"nummer":[160.9,144.7]}],"tg-pano-stol":[{"nummer":[167.1,85.0]},{"nummer":[84.9,85.0]},{"nummer":[84.9,126.2]},{"nummer":[167.1,126.2]}],"tg-lounge-stol":[{"nummer":[170.9,89.4]},{"nummer":[81.1,89.4]},{"nummer":[81.1,134.3]},{"nummer":[170.9,134.3]}],"tg-wc":[{"lampe":[148.4,230.1]},{"lampe":[337.9,208.9]},{"lampe":[295.6,114.2]},{"lampe":[106.1,135.3]}],"tg-afgangstavle":[{"tl":[77.5,106.8],"tr":[252.0,194.0],"bl":[77.5,236.6]},{"tl":[96.0,194.0],"tr":[270.5,106.8],"bl":[96.0,323.8]},{"tl":[270.5,184.8],"tr":[96.0,97.5],"bl":[270.5,314.6]},{"tl":[252.0,97.5],"tr":[77.5,184.8],"bl":[252.0,227.3]}],"tg-ur":[{"midt":[116.3,153.4],"top":[116.3,122.9],"hoejre":[141.2,165.9]},{"midt":[135.7,153.4],"top":[135.7,122.9],"hoejre":[160.7,140.9]},{"midt":[135.7,143.7],"top":[135.7,113.1],"hoejre":[110.8,131.2]},{"midt":[116.3,143.7],"top":[116.3,113.1],"hoejre":[91.3,156.1]}],"tg-skilt":[{"tl":[81.7,102.1],"tr":[253.8,188.2],"bl":[81.7,147.9]},{"tl":[94.2,188.2],"tr":[266.3,102.1],"bl":[94.2,234.0]},{"tl":[266.3,181.9],"tr":[94.2,95.9],"bl":[266.3,227.7]},{"tl":[253.8,95.9],"tr":[81.7,181.9],"bl":[253.8,141.7]}],"tg-rest-stol":[{"nummer":[155.9,98.1]},{"nummer":[96.1,98.1]},{"nummer":[96.1,128.1]},{"nummer":[155.9,128.1]}],"tb-port":[{"tl":[94.2,192.5],"tr":[393.4,342.1],"bl":[94.2,232.2]},{"tl":[146.6,342.1],"tr":[445.8,192.5],"bl":[146.6,381.8]},{"tl":[445.8,315.9],"tr":[146.6,166.3],"bl":[445.8,355.6]},{"tl":[393.4,166.3],"tr":[94.2,315.9],"bl":[393.4,206.0]}],"tb-hus-by-a":[{"tl":[40.6,487.6],"tr":[352.3,643.4],"bl":[40.6,542.5]},{"tl":[379.7,643.4],"tr":[691.4,487.6],"bl":[379.7,698.4]},{"tl":[691.4,473.8],"tr":[379.7,318.0],"bl":[691.4,528.8]},{"tl":[352.3,318.0],"tr":[40.6,473.8],"bl":[352.3,373.0]}],"tb-hus-by-b":[{"tl":[40.6,487.6],"tr":[352.3,643.4],"bl":[40.6,542.5]},{"tl":[379.7,643.4],"tr":[691.4,487.6],"bl":[379.7,698.4]},{"tl":[691.4,473.8],"tr":[379.7,318.0],"bl":[691.4,528.8]},{"tl":[352.3,318.0],"tr":[40.6,473.8],"bl":[352.3,373.0]}],"tb-byur":[{"midt":[97.3,165.7],"top":[97.3,142.8],"hoejre":[116.0,175.1]},{"midt":[154.7,165.7],"top":[154.7,142.8],"hoejre":[173.4,156.4]},{"midt":[154.7,137.1],"top":[154.7,114.2],"hoejre":[136.0,127.7]},{"midt":[97.3,137.1],"top":[97.3,114.2],"hoejre":[78.6,146.4]}]}/*SLUT*/;
-  const KULISSER = /*KULISSER*/{"tgk-lok":{"origo":[[700.0,783.2]],"maerker":[{}]},"tgk-passager":{"origo":[[730.0,783.2]],"maerker":[{"doer":[175.6,663.4],"nr":[1069.5,863.0]}]},"tgk-restaurant":{"origo":[[730.0,783.2]],"maerker":[{"doer":[175.6,663.4],"nr":[1069.5,863.0]}]},"tgk-lounge":{"origo":[[730.0,783.2]],"maerker":[{"doer":[175.6,663.4],"nr":[1069.5,863.0]}]},"tgk-panorama":{"origo":[[730.0,783.2]],"maerker":[{"doer":[175.6,663.4],"nr":[1069.5,863.0]}]}}/*SLUT*/;
+  const TG_MAERKER = /*MAERKER*/{"tg-saede":[{"nummer":[160.9,109.8]},{"nummer":[91.1,109.8]},{"nummer":[91.1,144.7]},{"nummer":[160.9,144.7]}],"tg-pano-stol":[{"nummer":[167.1,85.0]},{"nummer":[84.9,85.0]},{"nummer":[84.9,126.2]},{"nummer":[167.1,126.2]}],"tg-lounge-stol":[{"nummer":[170.9,89.4]},{"nummer":[81.1,89.4]},{"nummer":[81.1,134.3]},{"nummer":[170.9,134.3]}],"tg-wc":[{"lampe":[148.4,230.1]},{"lampe":[337.9,208.9]},{"lampe":[295.6,114.2]},{"lampe":[106.1,135.3]}],"tg-afgangstavle":[{"tl":[77.5,106.8],"tr":[252.0,194.0],"bl":[77.5,236.6]},{"tl":[96.0,194.0],"tr":[270.5,106.8],"bl":[96.0,323.8]},{"tl":[270.5,184.8],"tr":[96.0,97.5],"bl":[270.5,314.6]},{"tl":[252.0,97.5],"tr":[77.5,184.8],"bl":[252.0,227.3]}],"tg-ur":[{"midt":[116.3,153.4],"top":[116.3,122.9],"hoejre":[141.2,165.9]},{"midt":[135.7,153.4],"top":[135.7,122.9],"hoejre":[160.7,140.9]},{"midt":[135.7,143.7],"top":[135.7,113.1],"hoejre":[110.8,131.2]},{"midt":[116.3,143.7],"top":[116.3,113.1],"hoejre":[91.3,156.1]}],"tg-skilt":[{"tl":[81.7,102.1],"tr":[253.8,188.2],"bl":[81.7,147.9]},{"tl":[94.2,188.2],"tr":[266.3,102.1],"bl":[94.2,234.0]},{"tl":[266.3,181.9],"tr":[94.2,95.9],"bl":[266.3,227.7]},{"tl":[253.8,95.9],"tr":[81.7,181.9],"bl":[253.8,141.7]}],"tg-rest-stol":[{"nummer":[155.9,98.1]},{"nummer":[96.1,98.1]},{"nummer":[96.1,128.1]},{"nummer":[155.9,128.1]}],"tb-port":[{"tl":[94.2,192.5],"tr":[393.4,342.1],"bl":[94.2,232.2]},{"tl":[146.6,342.1],"tr":[445.8,192.5],"bl":[146.6,381.8]},{"tl":[445.8,315.9],"tr":[146.6,166.3],"bl":[445.8,355.6]},{"tl":[393.4,166.3],"tr":[94.2,315.9],"bl":[393.4,206.0]}],"tb-hus-by-a":[{"tl":[40.6,487.6],"tr":[352.3,643.4],"bl":[40.6,542.5]},{"tl":[379.7,643.4],"tr":[691.4,487.6],"bl":[379.7,698.4]},{"tl":[691.4,473.8],"tr":[379.7,318.0],"bl":[691.4,528.8]},{"tl":[352.3,318.0],"tr":[40.6,473.8],"bl":[352.3,373.0]}],"tb-hus-by-b":[{"tl":[40.6,487.6],"tr":[352.3,643.4],"bl":[40.6,542.5]},{"tl":[379.7,643.4],"tr":[691.4,487.6],"bl":[379.7,698.4]},{"tl":[691.4,473.8],"tr":[379.7,318.0],"bl":[691.4,528.8]},{"tl":[352.3,318.0],"tr":[40.6,473.8],"bl":[352.3,373.0]}],"tb-byur":[{"midt":[97.3,165.7],"top":[97.3,142.8],"hoejre":[116.0,175.1]},{"midt":[154.7,165.7],"top":[154.7,142.8],"hoejre":[173.4,156.4]},{"midt":[154.7,137.1],"top":[154.7,114.2],"hoejre":[136.0,127.7]},{"midt":[97.3,137.1],"top":[97.3,114.2],"hoejre":[78.6,146.4]}],"bus-skilt":[{"tl":[83.6,264.8],"tr":[141.0,293.5],"bl":[83.6,359.5]},{"tl":[111.0,293.5],"tr":[168.4,264.8],"bl":[111.0,388.2]},{"tl":[168.4,279.8],"tr":[111.0,251.1],"bl":[168.4,374.5]},{"tl":[141.0,251.1],"tr":[83.6,279.8],"bl":[141.0,345.8]}]}/*SLUT*/;
+  const KULISSER = /*KULISSER*/{"tgk-lok":{"origo":[[700.0,783.2]],"maerker":[{}]},"tgk-passager":{"origo":[[730.0,783.2]],"maerker":[{"doer":[175.6,663.4],"nr":[1069.5,863.0]}]},"tgk-restaurant":{"origo":[[730.0,783.2]],"maerker":[{"doer":[175.6,663.4],"nr":[1069.5,863.0]}]},"tgk-lounge":{"origo":[[730.0,783.2]],"maerker":[{"doer":[175.6,663.4],"nr":[1069.5,863.0]}]},"tgk-panorama":{"origo":[[730.0,783.2]],"maerker":[{"doer":[175.6,663.4],"nr":[1069.5,863.0]}]},"busk-bus":{"origo":[[780.0,788.8]],"maerker":[{"doer1":[1035.0,1072.7],"doer2":[555.0,832.7],"tl":[636.0,430.4],"tr":[860.4,542.6],"bl":[636.0,467.1]}]}}/*SLUT*/;
   const TG_ID = {};
   TG_TYPER.forEach(function (t) {
     t.skala = 0.5; t.realistisk = true; t.kategori = "Vera Express"; t.tog = true;
-    t.retninger = [0, 1, 2, 3].map(function (r) { return MOEB + t.id + "/" + t.id + "-" + r + (/^tb-/.test(t.id) ? ".webp" : ".png") + "?r=1"; });
+    t.retninger = [0, 1, 2, 3].map(function (r) { return MOEB + t.id + "/" + t.id + "-" + r + (/^(tb|bus)-/.test(t.id) ? ".webp" : ".png") + "?r=1"; });
     TG_ID[t.id] = t;
   });
 
@@ -414,15 +421,16 @@
     ];
   }
   function fast(id) {
+    if (erBusRum(id)) return busFast(id);
     if (id === TOG_ID) return togMoebler();
     const p = STATIONER.findIndex(function (s) { return s.rum === id; });
     if (p >= 0) return perronMoebler(p).concat(perronPort(p));
     const b = STATIONER.findIndex(function (s, i) { return i > 0 && byRum(i) === id; });
-    if (b > 0) return byMoebler(b);
+    if (b > 0) return byMoebler(b).concat([{ type: "bus-skilt", x: 27, y: 12, retning: 0 }]);
     if (/^tg-wc-\d$/.test(id)) return wcMoebler();
     return null;
   }
-  function erMitRum(id) { return id === TOG_ID || /^tg-wc-\d$/.test(id) || erByRum(id) || STATIONER.some(function (s) { return s.rum === id; }); }
+  function erMitRum(id) { return erBusRum(id) || id === TOG_ID || /^tg-wc-\d$/.test(id) || erByRum(id) || STATIONER.some(function (s) { return s.rum === id; }); }
 
   // ---------------------------------------------------------------
   //  🏘 Byerne ved stationerne: Vinterby, Vera Island, Mystik By og Vera By
@@ -1161,8 +1169,9 @@
     ctx.fillStyle = "#c9a04a"; ctx.fillRect(0, -vh, PER_D * 48, 6);
     ctx.fillStyle = "#5b1220"; ctx.fillRect(PER_D * 48 - 190, -vh + 16, 170, 36);
     ctx.strokeStyle = "#c9a04a"; ctx.lineWidth = 2; ctx.strokeRect(PER_D * 48 - 190, -vh + 16, 170, 36);
+    ctx.save(); ctx.translate(PER_D * 48 - 105, -vh + 35); ctx.scale(-1, 1);        // væggen er spejlet – vend teksten
     ctx.fillStyle = "#fbefd2"; ctx.font = "bold 17px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(st.navn.toUpperCase(), PER_D * 48 - 105, -vh + 35); ctx.textAlign = "start";
+    ctx.fillText(st.navn.toUpperCase(), 0, 0); ctx.restore(); ctx.textAlign = "start";
     ctx.restore();
   }
   function z(m) { return m * 76; }           // meter → pixels opad
@@ -1722,7 +1731,7 @@
           setTimeout(function () { gaaIndITog(st, b, vogn); }, 650);
         } else {
           piip(false);
-          visScan(false, "Ingen gyldig billet til denne afgang. Køb en i appen Vera-tog eller i billetautomaten.");
+          visScan(false, "Ingen gyldig billet til denne afgang. Køb en i appen Transport eller i billetautomaten.");
           try { figur.rute = []; figur.y = 1; } catch (e) {}
         }
         return;
@@ -1941,7 +1950,7 @@
     rum(TOG_ID, "🚂 Vera Express", TOG_B, TOG_D, VH_TOG, ["#7b2433", "#6e1c2a", "#5e1724"]);
     [1, 2, 3, 4].forEach(function (n) { rum(WC_RUM(n), "🚻 Togets WC " + n, 3, 3, 230, ["#f4efe6", "#e9e2d6", "#3a3634"]); });
     if (!NAV_RUM.some(function (r) { return r.id === STATIONER[0].rum; })) {
-      NAV_RUM.push({ id: STATIONER[0].rum, etage: "stue", navn: "🚂 Vera Station", om: "Tag Vera Express til Vinterby, Vera Island, Mystik By og Vera By. Billetter i appen Vera-tog.",
+      NAV_RUM.push({ id: STATIONER[0].rum, etage: "stue", navn: "🚂 Vera Station", om: "Tag Vera Express til Vinterby, Vera Island, Mystik By og Vera By. Billetter i appen Transport.",
         billede: "billeder/rum/vera-station.png", maks: 120, rum: "vaerelse", vaerelse: STATIONER[0].rum });
     }
     // faste møbler (de kan ikke flyttes, så pladsnumrene altid passer)
@@ -1988,7 +1997,7 @@
           try { figur.x = 2; figur.y = 4; figur.retning = "ned-hoejre"; } catch (e) {}
           const st = STATIONER[perronNr()];
           setTimeout(function () {
-            sig(perronNr() === 0 ? "🚂 Velkommen til Vera Station! Køb billet i billetautomaten eller i appen Vera-tog. Gå hen til en åben togdør, så scannes billetten automatisk."
+            sig(perronNr() === 0 ? "🚂 Velkommen til Vera Station! Køb billet i billetautomaten eller i appen Transport. Gå hen til en åben togdør, så scannes billetten automatisk."
               : "🚉 Velkommen til " + st.navn + "! " + st.om + " Gå gennem porten forrest på perronen for at komme ind i byen. Toget videre kører fra denne perron.");
           }, 50);
         }
@@ -2305,6 +2314,7 @@
   // vinduet (billetautomaten / afgangstavlen)
   function aabnVindue(fane) {
     let v = document.getElementById("tg-vindue");
+    if (v && !v.querySelector(".tgx")) { v.remove(); v = null; }
     if (!v) {
       v = document.createElement("div"); v.id = "tg-vindue";
       v.innerHTML = "<div class='tg-v-top'><b>🎟 Billetautomat · Vera Express</b><button class='tg-v-luk'>✕</button></div><div class='tgx tg-v-krop'></div>";
@@ -2330,26 +2340,36 @@
   }, 5000);
 
   // ---------------------------------------------------------------
-  //  📱 Appen "Vera-tog" (gratis i App Butik)
+  //  📱 Appen "Transport" (gratis i App Butik, id "vera-tog")
   // ---------------------------------------------------------------
   let appApi = null, appEl = null;
   function appAaben() { return !!appEl; }
-  const IKON = "<path d='M7 3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-2 2.8l1.6 2.2h-2.3l-1.4-2H8.1l-1.4 2H4.4L6 17.8A3 3 0 0 1 4 15V6a3 3 0 0 1 3-3z' fill='#fbefd2'/>" +
-    "<rect x='6.3' y='5.6' width='11.4' height='5' rx='1' fill='#7b2433'/><circle cx='8.2' cy='14.2' r='1.4' fill='#7b2433'/><circle cx='15.8' cy='14.2' r='1.4' fill='#7b2433'/>";
+  const IKON = "<rect x='2.5' y='4' width='12' height='12' rx='2.5' fill='#fbefd2'/><rect x='4' y='6' width='9' height='4' rx='.8' fill='#1d3a6e'/><circle cx='5.6' cy='13.2' r='1.1' fill='#1d3a6e'/><circle cx='11.4' cy='13.2' r='1.1' fill='#1d3a6e'/>" +
+    "<path d='M13 9h7.5a1.5 1.5 0 0 1 1.5 1.5V19h-9z' fill='#f2d48a'/><rect x='14.3' y='10.5' width='6.2' height='3' rx='.6' fill='#1d3a6e'/><circle cx='15.5' cy='19.6' r='1.3' fill='#0e1d3c'/><circle cx='20' cy='19.6' r='1.3' fill='#0e1d3c'/>";
+  // appen hedder nu "Transport" (blå) med to faner: 🚂 Tog og 🚌 Bus
+  let appMode = localStorage.getItem(LOKAL + "app-mode") === "bus" ? "bus" : "tog";
   function tegnApp() {
     if (!appEl) return;
-    let k = appEl.querySelector(".tgx");
-    if (!k) {
-      appEl.innerHTML = "<div class='tga-top'><button class='tga-hjem' title='Hjem'>‹</button><div><b>Vera-tog</b><small>VERA EXPRESS</small></div><span class='tga-ur'></span></div><div class='tgx tga-krop'></div>";
+    let k = appEl.querySelector(".tga-krop");
+    if (!k || k.dataset.mode !== appMode) {
+      appEl.innerHTML = "<div class='tga-top'><button class='tga-hjem' title='Hjem'>‹</button><div><b>Transport</b><small>TOG &amp; BUS</small></div><span class='tga-ur'></span></div>" +
+        "<div class='tga-modes'><button data-tga-mode='tog'" + (appMode === "tog" ? " class='valgt'" : "") + ">🚂 Tog</button><button data-tga-mode='bus'" + (appMode === "bus" ? " class='valgt'" : "") + ">🚌 Bus</button></div>" +
+        "<div class='tgx " + (appMode === "bus" ? "bsx " : "") + "tga-krop' data-mode='" + appMode + "'></div>";
       appEl.querySelector(".tga-hjem").addEventListener("click", function () { if (appApi && appApi.hjem) appApi.hjem(); else if (appApi && appApi.luk) appApi.luk(); });
-      k = appEl.querySelector(".tgx");
+      appEl.querySelectorAll("[data-tga-mode]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          appMode = b.dataset.tgaMode; localStorage.setItem(LOKAL + "app-mode", appMode);
+          tegnApp(); if (appMode === "bus") busHent(true).then(tegnApp); else hent(true).then(tegnApp);
+        });
+      });
+      k = appEl.querySelector(".tga-krop");
     }
     const u = appEl.querySelector(".tga-ur"); if (u) u.textContent = kl(nu());
-    tegnBilletter(k, "app");
+    if (appMode === "bus") tegnBusBilletter(k); else tegnBilletter(k, "app");
   }
   const APP = {
-    navn: "Vera-tog", ikSvg: IKON, bg: "linear-gradient(135deg, #a8303f, #6e1c2a 55%, #3e0d16)", butik: true,
-    tekst: "🚂 Køb billet til Vera Express: vælg destination, afgang, vogn og din egen plads (vinduesplads +4 ⭐). Billetten scannes automatisk i togets dør.",
+    navn: "Transport", ikSvg: IKON, bg: "linear-gradient(135deg, #3f7fd0, #1d3a6e 55%, #0e1d3c)", butik: true,
+    tekst: "🚂🚌 Billetter til Vera Express og Vera-bussen. Tog: vælg destination, afgang, vogn og plads (vinduesplads +4 ⭐). Bus: enkeltbillet 2 ⭐ eller dagsbillet 8 ⭐.",
     tal: function () {
       const f = fase();
       return data.mine.filter(function (b) { return f.type === "holder" && b.runde === f.runde && b.fra === f.st; }).length;
@@ -2357,8 +2377,9 @@
     tegn: function (el, a) {
       appApi = a; appEl = el; el.classList.add("tga-app");
       const st = perronNr(); if (st >= 0) valg.fra = st;
+      if (iBusVerden()) appMode = "bus"; else if (iTogVerden()) appMode = "tog";
       tegnApp();
-      hent(true).then(tegnApp);
+      hent(true).then(tegnApp); busHent(true).then(tegnApp);
     },
     luk: function () { appApi = null; appEl = null; },
   };
@@ -2425,14 +2446,16 @@
     const kommende = alle.filter(function (b) { return ankomst(b.runde, b.til) > nu(); });
     const status = f.type === "slukket" ? "⏸ Slukket – toget holder på Vera Station" :
       f.type === "koerer" ? "🚂 Kører mod " + stNavn(f.til) + " (ankomst " + kl(f.t1) + ")" : "🚉 Holder på " + stNavn(f.st) + " (afgang " + kl(f.til) + ")";
-    const under = [["status", "🚦 Status"], ["koereplan", "🕒 Køreplan"], ["billetter", "🎟 Billetter"], ["gratis", "🎁 Gratis billet"], ["wc", "🚻 WC"]];
+    const under = [["status", "🚦 Status"], ["koereplan", "🕒 Køreplan"], ["billetter", "🎟 Billetter"], ["gratis", "🎁 Gratis billet"], ["wc", "🚻 WC"], ["bus", "🚌 Bus"]];
     let h = "<div class='tgp-top'><div class='tgp-logo'>VERA <b>EXPRESS</b></div><div class='tgp-tal'>" +
       "<div><b>" + kommende.length + "</b><small>kommende billetter</small></div>" +
       "<div><b>" + alle.length + "</b><small>billetter (7 dage)</small></div>" +
       "<div><b>" + ((pData && pData.glimt_ialt) || 0) + " ⭐</b><small>tjent i alt</small></div></div></div>" +
       "<div class='tgp-under'>" + under.map(function (u) { return "<button data-tgp-under='" + u[0] + "'" + (u[0] === pUnder ? " class='valgt'" : "") + ">" + u[1] + "</button>"; }).join("") + "</div>" +
       (pFejl ? "<div class='tgp-fejl'>⚠️ " + esc(pFejl) + "</div>" : "");
-    if (pUnder === "status") {
+    if (pUnder === "bus") {
+      h += busPanelHtml();
+    } else if (pUnder === "status") {
       h += "<div class='tgp-boks'><h4>" + status + "</h4><p>Runde " + f.runde + " · hele turen tager " + Math.round(rundeLaengde() / 60000) + " min.</p>" +
         "<div class='tgp-knapper'><button data-tgp='gaa' data-st='0'>🚉 Gå til Vera Station</button><button data-tgp='ind'>🚂 Gå ind i toget</button>" +
         (erEjer() ? "<button data-tgp='aktiv'>" + (cfg.aktiv ? "⏸ Sluk toget" : "▶ Tænd toget") + "</button>" : "") + "</div>" +
@@ -2487,7 +2510,7 @@
     if (!sek || !sek.contains(e.target)) return;
     const k = e.target.closest("button");
     if (!k) return;
-    if (k.dataset.tgpUnder) { pUnder = k.dataset.tgpUnder; tegnPanel(); return; }
+    if (k.dataset.tgpUnder) { pUnder = k.dataset.tgpUnder; tegnPanel(); if (pUnder === "bus") { busHent(true); hentBusSalg(); } return; }
     const hvad = k.dataset.tgp;
     if (hvad === "gaa") { try { ejerVindue.hidden = true; } catch (x) {} gaaUdPaaPerron(+k.dataset.st, 2, ""); }
     if (hvad === "by") { try { ejerVindue.hidden = true; } catch (x) {} tilByen(+k.dataset.st); }
@@ -2744,6 +2767,41 @@
 .tgp-tabel td{padding:4px;border-bottom:1px dashed #eadcc0}
 .tgp-note{font-size:12px;color:#7a5a44}
 .tgp-fejl{background:#fbe0e0;color:#a01c1c;border-radius:10px;padding:8px 12px;margin-bottom:8px}
+
+#bs-skaerm{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:60;width:min(470px,70vw);background:linear-gradient(#0f1a33,#070c18);color:#dfe9ff;border:2px solid #c9a04a;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:6px 12px 8px;font-family:Georgia,serif}
+#bs-skaerm[hidden]{display:none}
+#bs-skaerm .tg-s-logo b{color:#8fb8ff}
+#bs-skaerm .tg-s-bund button{background:#1d3a6e}
+#bs-vindue{position:fixed;right:24px;top:80px;z-index:80;width:400px;max-height:calc(100vh - 120px);display:flex;flex-direction:column;background:#f2f6fc;border:2px solid #c9a04a;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.45);overflow:hidden;font-family:Georgia,serif}
+#bs-vindue .tg-v-top{background:linear-gradient(#2c56a0,#1d3a6e)}
+.bsx-intro{background:#e3ecf9;border:1px solid #9db4d8;border-radius:12px;padding:8px 10px;font-size:13px;color:#14284d;margin-bottom:10px}
+.bsx-kort{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #9db4d8;border-radius:14px;padding:10px;margin-bottom:8px}
+.bsx-ik{font-size:28px}
+.bsx-tekst{flex:1;display:flex;flex-direction:column}
+.bsx-tekst b{font-size:16px;color:#14284d}
+.bsx-tekst small{font-size:11.5px;color:#4a5a78}
+.bsx-kort button{background:linear-gradient(#3f7fd0,#1d3a6e);color:#fff;border:2px solid #c9a04a;border-radius:12px;padding:9px 12px;font-family:Georgia,serif;font-weight:bold;font-size:15px;cursor:pointer;white-space:nowrap}
+.bsx-kort button:disabled{opacity:.6}
+.bsx .tgx-billet{border-color:#6f93c9;background:#f8fbff}
+.bsx .tgx-b-top{background:linear-gradient(#2c56a0,#1d3a6e);color:#cfe0ff}
+.bsx .tgx-b-rejse span,.bsx .tgx-b-rejse b{color:#14284d}
+.bsx-tavle td:first-child{padding-left:8px}
+.bsp h4{color:#1d3a6e}
+.bsp label{display:inline-flex;flex-direction:column;font-size:12px;margin:4px 8px 4px 0}
+/* appen Transport er blå */
+.tga-app{background:#eef3fb}
+.tga-app .tga-top{background:linear-gradient(135deg,#3f7fd0,#1d3a6e 60%,#0e1d3c)}
+.tga-modes{display:flex;gap:6px;padding:8px 10px 0;background:#1d3a6e}
+.tga-modes button{flex:1;border:0;border-radius:12px 12px 0 0;padding:8px;font-family:Georgia,serif;font-size:15px;cursor:pointer;background:#2c4f8c;color:#cfe0ff}
+.tga-modes button.valgt{background:#eef3fb;color:#14284d;font-weight:bold}
+.tga-app .tgx-faner{background:#dfe8f6}
+.tga-app .tgx-faner button{background:#cfdcf1;border-color:#9db4d8;color:#14284d}
+.tga-app .tgx-faner button.valgt{background:#eef3fb}
+.tga-app .tgx-trin,.tga-app .tgx-pris .ialt{color:#14284d}
+.tga-app .tgx-trin span{background:#1d3a6e}
+.tga-app .tgx-afg .valgt,.tga-app .tgx-v.valgt{background:#1d3a6e;border-color:#c9a04a}
+.tga-app .tgx-koeb{background:linear-gradient(#3f7fd0,#1d3a6e)}
+.tga-app .tgx-tom button{background:#1d3a6e}
 `;
   const st = document.createElement("style");
   st.id = "vera-express-css";
@@ -2859,5 +2917,932 @@
     if (!VS_KATEGORIER.some(function (k) { return k[0] === TK_SKILT; })) VS_KATEGORIER.push([TK_SKILT, "🎫", "Togkontrollør"]);
     if (typeof JOB_KAN !== "undefined" && JOB_KAN[TK_SKILT] && JOB_KAN[TK_SKILT].indexOf("📅 Kan skrive sig på vagter i vagtskemaet") < 0) JOB_KAN[TK_SKILT].push("📅 Kan skrive sig på vagter i vagtskemaet");
   });
-  window.veraExpress = { tilByen: function (i) { tilByen(i); }, kasket: function (dx, dy, sk) { KASKET_DX = dx; KASKET_DY = dy; KASKET_S = sk; }, kontrol: KONTROL, centrer: centrerPaaFigur, fase: fase, cfg: function () { return cfg; }, data: function () { return data; }, gaaIndITog: gaaIndITog, gaaUdPaaPerron: gaaUdPaaPerron, aabnVindue: aabnVindue, saetCfg: function (c) { cfg = Object.assign(cfg, c); } };
+
+  // =================================================================
+  //  🚌 VERA-BUSSEN
+  //  Kører rundt: Hotel Vera → Vinterby → Vera Island → Mystik By → Vera By → hjem igen.
+  //  Busstoppestedet ved hotellet ligger i stueetagen (navigatøren + elevatoren). I byerne går man
+  //  ud ad stien i højre side af byen til stoppestedet. Chaufføren stempler billetten, når man stiger på,
+  //  og kontrolløren går gennem bussen under turen. Billetter i appen Transport (fanen 🚌 Bus).
+  // =================================================================
+  const BUS_ID = "tg-bus", BUS_B = 16, BUS_D = 5, VH_BUS = 206;
+  const BS_B = 20, BS_D = 6;
+  const BS_PORT_X = 15;                          // porten forrest på stoppestedet i byerne (x 15-18) → byen
+  const BY_BUS_X = 27, BY_BUS_Y = [10, 11];      // stien i byens højre side → stoppestedet
+  const S_B = 0.78, BUS_CX = 9.16, BUS_Y = -1.35;
+  const M_T = 1 / 0.77;                          // meter → felter
+  const BUS_DOERE = [Math.floor(BUS_CX - 0.55 * M_T * S_B), Math.floor(BUS_CX + 3.3 * M_T * S_B)];   // midterdør, fordør
+  const BUS_INDE = [7, 13];                      // dørene inde i bussen (y 0)
+  const BUS_PRIS = { enkelt: 2, dag: 8 };
+  function bsRum(i) { return "tg-bs-" + STATIONER[i % 5].id; }
+  function bsNavn(i) { return i % 5 === 0 ? "Hotel Vera" : STATIONER[i % 5].navn; }
+  function stopNr() { const r = rumId(); for (let i = 0; i < 5; i++) if (bsRum(i) === r) return i; return -1; }
+  function iBussen() { return iRum(BUS_ID); }
+  function iBusVerden() { return iBussen() || stopNr() >= 0; }
+
+  // ---------- køreplan (samme regnestykke for alle, ud fra klokken) ----------
+  let bcfg = { aktiv: true, start: Date.UTC(2026, 11, 1, 0, 0, 0), ombord: 60, rejse: 100, ophold: 40 };
+  let busEjerStart = null;
+  function bStart() { return busEjerStart != null ? busEjerStart : bcfg.start; }
+  function bRundeL() { return (bcfg.ombord + 5 * bcfg.rejse + 4 * bcfg.ophold) * 1000; }
+  function bRundeStart(r) { return bStart() + r * bRundeL(); }
+  function bRundeNu(t) { return Math.floor(((t == null ? nu() : t) - bStart()) / bRundeL()); }
+  function bAfgang(r, k) { return bRundeStart(r) + (bcfg.ombord + k * (bcfg.rejse + bcfg.ophold)) * 1000; }
+  function bAnkomst(r, k) { return bRundeStart(r) + (bcfg.ombord + k * bcfg.rejse + (k - 1) * bcfg.ophold) * 1000; }
+  function bFase(t) {
+    t = t == null ? nu() : t;
+    if (!bcfg.aktiv) return { type: "slukket", st: 0, runde: bRundeNu(t), doere: false };
+    const r = bRundeNu(t);
+    if (t < bAfgang(r, 0)) return { type: "holder", st: 0, runde: r, fra: bRundeStart(r), til: bAfgang(r, 0), doere: t < bAfgang(r, 0) - 6000 };
+    for (let k = 0; k < 5; k++) {
+      if (t < bAnkomst(r, k + 1)) return { type: "koerer", fra: k, til: k + 1, runde: r, t0: bAfgang(r, k), t1: bAnkomst(r, k + 1) };
+      if (k < 4 && t < bAfgang(r, k + 1)) return { type: "holder", st: k + 1, runde: r, fra: bAnkomst(r, k + 1), til: bAfgang(r, k + 1), doere: t < bAfgang(r, k + 1) - 6000 };
+    }
+    return { type: "holder", st: 0, runde: r + 1, fra: t, til: t, doere: true };
+  }
+  function bStraekning(f) { return koer((nu() - f.t0) / 1000, (f.t1 - f.t0) / 1000); }
+  function bNaeste(k, antal) {
+    const ud = [];
+    let r = Math.max(0, bRundeNu() - 1);
+    while (ud.length < antal && r < bRundeNu() + 60) { const a = bAfgang(r, k); if (a - 6000 > nu()) ud.push({ runde: r, afgang: a }); r++; }
+    return ud;
+  }
+  // 👑 ejeren kan køre med det samme (kun for hende selv)
+  function busKoerNu(st) {
+    if (!erEjer()) return;
+    if (!bcfg.aktiv) { visToast("⏸ Bussen er slukket. Tænd den i Ejerpanel → 🚂 Vera Express → 🚌 Bus."); return; }
+    st = Math.max(0, Math.min(4, st || 0));
+    const R = Math.max(1, bRundeNu()), vent_ = Math.min(20, (st === 0 ? bcfg.ombord : bcfg.ophold) - 2);
+    busEjerStart = nu() + vent_ * 1000 - R * bRundeL() - (bcfg.ombord + st * (bcfg.rejse + bcfg.ophold)) * 1000;
+    visToast("👑 Bussen holder nu ved " + bsNavn(st) + " og kører om " + vent_ + " sek. (Kun for dig – de andre følger den normale køreplan.)");
+    tegnBusSkaerm();
+  }
+  function busSpringFrem() {
+    if (!erEjer()) return;
+    const f = bFase(), L = bRundeL();
+    if (busEjerStart == null) busEjerStart = bcfg.start;
+    if (f.type === "koerer") {
+      const k = f.til;
+      busEjerStart = nu() + 3000 - f.runde * L - (bcfg.ombord + k * bcfg.rejse + (k - 1) * bcfg.ophold) * 1000;
+      visToast("⏩ Vi er ved " + bsNavn(k) + " om 3 sek.");
+    } else if (f.type === "holder") {
+      const k = f.st;
+      busEjerStart = nu() + 3000 - f.runde * L - (bcfg.ombord + k * (bcfg.rejse + bcfg.ophold)) * 1000;
+      visToast("⏩ Bussen kører om 3 sek.");
+    }
+    tegnBusSkaerm();
+  }
+  function busNormal() { busEjerStart = null; visToast("🕒 Du følger nu bussens normale køreplan igen."); tegnBusSkaerm(); }
+
+  // ---------- billetter ----------
+  const BLOKAL = "mit-hotel-bus-";
+  const BUS_DB_FEJL = "Bussen virker, når database-68-vera-bus.sql er kørt i Supabase.";
+  let bdata = { mine: [], fejl: "" }, bHenter = null, bSidst = 0, busSnyd = null;
+  function bLokal() { try { return JSON.parse(localStorage.getItem(BLOKAL + "billetter-" + mig()) || "[]"); } catch (e) { return []; } }
+  function bLokalGem(l) { try { localStorage.setItem(BLOKAL + "billetter-" + mig(), JSON.stringify(l)); } catch (e) {} }
+  try { const c = JSON.parse(localStorage.getItem(BLOKAL + "cfg") || "null"); if (c && c.rejse) bcfg = Object.assign(bcfg, c); } catch (e) {}
+  function busHent(tving) {
+    if (bHenter) return bHenter;
+    if (!tving && Date.now() - bSidst < 2500) return Promise.resolve(bdata);
+    if (!online()) { bdata.mine = bLokal(); bSidst = Date.now(); return Promise.resolve(bdata); }
+    bHenter = kald("hv_bus_hent").then(function (r) {
+      if (r && r.nu) tidForskel = r.nu - Date.now();
+      if (r && r.cfg) bcfg = Object.assign({}, bcfg, r.cfg);
+      bdata.mine = (r && r.mine) || []; bdata.fejl = ""; bSidst = Date.now();
+      return bdata;
+    }).catch(function (e) { bdata.fejl = manglerDb(e) ? BUS_DB_FEJL : e.message; return bdata; })
+      .finally(function () { bHenter = null; });
+    return bHenter;
+  }
+  setInterval(function () {
+    if (iBusVerden() || busAppAaben() || document.getElementById("bs-vindue") || Date.now() - bSidst > 30000) busHent();
+  }, 3000);
+  function billetGyldig(b, runde) {
+    if (b.type === "dag") return b.gyldig_til > nu();
+    return b.stemplet_runde != null && +b.stemplet_runde === runde;
+  }
+  function busBilletNu(runde) { if (runde == null) runde = bFase().runde; return bdata.mine.find(function (b) { return billetGyldig(b, runde); }) || null; }
+  function ubrugtEnkelt() { return bdata.mine.find(function (b) { return b.type === "enkelt" && !b.stemplet; }) || null; }
+  function stempel(b, runde) {
+    b.stemplet_runde = runde; b.stemplet = nu();
+    if (!online()) { const l = bLokal(); l.forEach(function (x) { if (x.id === b.id) { x.stemplet_runde = runde; x.stemplet = b.stemplet; } }); bLokalGem(l); return; }
+    kald("hv_bus_stempel", { p_id: b.id, p_runde: runde }).catch(function () {});
+  }
+  const bvalg = { fane: "koeb", fejl: "", koeber: false };
+  function busKoeb(type) {
+    bvalg.koeber = true; bvalg.fejl = ""; tegnBusSteder();
+    let p;
+    if (!online()) {
+      const l = bLokal();
+      if (type === "enkelt" && l.filter(function (x) { return x.type === "enkelt" && !x.stemplet; }).length >= 5) p = Promise.reject(new Error("Du har allerede 5 ubrugte enkeltbilletter."));
+      else {
+        l.push({ id: Date.now(), type: type, pris: erEjer() ? 0 : BUS_PRIS[type], kode: Math.random().toString(16).slice(2, 8).toUpperCase(), koebt: nu(),
+          gyldig_til: type === "dag" ? nu() + 24 * 3600000 : null, stemplet_runde: null, stemplet: null });
+        bLokalGem(l); p = Promise.resolve({});
+      }
+    } else p = kald("hv_bus_koeb", { p_type: type }).then(function (r) {
+      if (r && typeof saetPenge === "function") { try { saetPenge({ glimt: r.glimt, stella: r.stella }, false); } catch (x) {} }
+      return r;
+    });
+    p.then(function () { return busHent(true); }).then(function () {
+      bvalg.koeber = false; bvalg.fane = "mine";
+      visToast(type === "dag" ? "🎫 Dagsbillet købt! Kør så meget du vil de næste 24 timer." : "🎫 Enkeltbillet købt! Chaufføren stempler den, når du stiger på.");
+      tegnBusSteder();
+    }).catch(function (e) { bvalg.koeber = false; bvalg.fejl = manglerDb(e) ? BUS_DB_FEJL : e.message; tegnBusSteder(); });
+  }
+
+  // ---------- rummene ----------
+  function busMoebler() {
+    const l = [], s = function (t, x, y, r, e) { l.push(Object.assign({ type: t, x: x, y: y, retning: r == null ? 1 : r, spejlet: false }, e || {})); };
+    [0, 1, 2, 3, 4].forEach(function (y) { s("bus-saede", 0, y); });                 // bagerste bænk (5 sæder)
+    [2, 4].forEach(function (x) { [0, 1, 3, 4].forEach(function (y) { s("bus-saede", x, y); }); });
+    [3, 4].forEach(function (y) { s("bus-saede", 6, y); s("bus-saede", 8, y); });     // ved midterdøren er der plads til barnevogne
+    [9, 11].forEach(function (x) { [0, 1].forEach(function (y) { s("bus-saede", x, y); }); });
+    [10, 12].forEach(function (x) { [3, 4].forEach(function (y) { s("bus-saede", x, y); }); });
+    s("bus-stempel", 8, 0, 0); s("bus-stempel", 14, 0, 0);
+    s("bus-foerersaede", 14, 4, 1, { busFoerer: true });
+    s("bus-instrument", 15, 4, 1);
+    return l;
+  }
+  function bsMoebler(i) {
+    const tema = STATIONER[i].tema, l = [];
+    const s = function (t, x, y, r, e) { l.push(Object.assign({ type: t, x: x, y: y, retning: r || 0 }, e || {})); };
+    s("bus-skilt", 15, 1); s("bus-laeskur", 2, 1); s("tg-billetautomat", 6, 1);
+    s("tg-lygte", 1, 0); s("tg-lygte", 19, 0); s("tg-baenk", 9, 3);
+    const pynt = {
+      hotel: ["real-plante", "iv-paraplystativ", "real-palme", "iv-kufferter"],
+      vinter: ["jul-trae-sne", "jul-snemand", "jul-lanterne", "jul-snedrive"],
+      island: ["real-palme", "iv-palme", "cafe-plante", "real-palme"],
+      mystik: ["iv-lanterne", "ev-graeskar", "iv-kandelaber", "jul-lanterne"],
+      by: ["iv-plantekasse", "real-plante", "iv-standur", "iv-plantekasse"],
+    }[tema];
+    (i === 0 ? [1, 5, 12, 17] : [1, 5, 12, 13]).forEach(function (x, n) { s(pynt[n], x, 5); });
+    if (i > 0) s("tb-port", BS_PORT_X, BS_D - 1, 0, { tbPort: true, bsPort: true });
+    return l;
+  }
+  function erBusRum(id) { return id === "tg-bus" || /^tg-bs-/.test(id || ""); }
+  function busFast(id) {
+    if (id === BUS_ID) return busMoebler();
+    for (let i = 0; i < 5; i++) if (bsRum(i) === id) return bsMoebler(i);
+    return null;
+  }
+  function iBusPort(x, y) { return stopNr() > 0 && y === BS_D - 1 && x >= BS_PORT_X && x < BS_PORT_X + 4; }
+  function iByBus(x, y) { return iBy() && x === BY_BUS_X && BY_BUS_Y.indexOf(y) >= 0; }
+
+  // ---------- tegning: stoppestedet ----------
+  function busForskydning(i) {
+    const f = bFase();
+    if (f.type === "slukket") return i === 0 ? 0 : null;
+    if (f.type === "holder") return f.st === i ? 0 : null;
+    const s = (nu() - f.t0) / 1000, rest = (f.t1 - nu()) / 1000;
+    if (f.fra === i && s < 22) return 70 * Math.pow(s / 22, 2);
+    if (f.til % 5 === i && rest < 22) { const r = rest / 22; return -80 * r * r; }
+    return null;
+  }
+  function tegnBusUdefra(i, tid) {
+    const dx = busForskydning(i);
+    if (dx === null) return;
+    const K = KULISSER["busk-bus"], img = hentBillede(MAPPE + "busk-bus.webp?r=1");
+    if (!K || !billedeKlar(img)) return;
+    const f = bFase(), aaben = f.type === "holder" && f.st === i && f.doere;
+    const ryst = f.type === "koerer" ? Math.sin(tid * 0.04) * 0.7 : 0;
+    const M = K.maerker[0] || {}, k = 0.5 * S_B;
+    // bussen lægges, så fordøren (mærket i 3D-billedet, ved jorden) står ud for fordøren på fortovet
+    const P = punkt(BUS_CX + dx + 3.3 * M_T * S_B, BUS_Y + 1.22 * M_T * S_B);
+    const sx = P.x - (M.doer1 ? M.doer1[0] : K.origo[0][0]) * k, sy = P.y - (M.doer1 ? M.doer1[1] : K.origo[0][1]) * k + ryst;
+    // skygge under bussen
+    ctx.save(); ctx.globalAlpha = 0.25;
+    polygon(ctx, [punkt(BUS_CX + dx - 4.6, BUS_Y - 1.3), punkt(BUS_CX + dx + 4.6, BUS_Y - 1.3), punkt(BUS_CX + dx + 4.6, BUS_Y + 1.4), punkt(BUS_CX + dx - 4.6, BUS_Y + 1.4)], "#000");
+    ctx.restore();
+    ctx.drawImage(img, sx, sy, img.naturalWidth * k, img.naturalHeight * k);
+    // åbne døre: mørk åbning med lys indefra
+    if (aaben) ["doer1", "doer2"].forEach(function (n) {
+      if (!M[n]) return;
+      const d = { x: sx + M[n][0] * k, y: sy + M[n][1] * k - 0.4 * 76 * S_B };
+      const hb = { x: 30 * S_B, y: 15 * S_B }, H = 2.3 * 76 * S_B;
+      const gr = ctx.createLinearGradient(d.x, d.y - H, d.x, d.y);
+      gr.addColorStop(0, "#3a4566"); gr.addColorStop(0.6, "#7d88a6"); gr.addColorStop(1, "#c9c2b0");
+      polygon(ctx, [{ x: d.x - hb.x, y: d.y - hb.y }, { x: d.x + hb.x, y: d.y + hb.y }, { x: d.x + hb.x, y: d.y + hb.y - H }, { x: d.x - hb.x, y: d.y - hb.y - H }], gr);
+      polygon(ctx, [{ x: d.x - hb.x * 0.6, y: d.y - hb.y * 0.6 - 3 }, { x: d.x + hb.x * 0.6, y: d.y + hb.y * 0.6 - 3 }, { x: d.x + hb.x * 0.6, y: d.y + hb.y * 0.6 - H * 0.8 }, { x: d.x - hb.x * 0.6, y: d.y - hb.y * 0.6 - H * 0.8 }], "rgba(255,236,190,0.35)");
+      ctx.strokeStyle = "#c9a04a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(d.x - hb.x, d.y - hb.y - H); ctx.lineTo(d.x - hb.x, d.y - hb.y); ctx.moveTo(d.x + hb.x, d.y + hb.y - H); ctx.lineTo(d.x + hb.x, d.y + hb.y); ctx.stroke();
+    });
+    // linjeskiltet på siden: hvor bussen kører hen
+    if (M.tl && M.tr && M.bl) {
+      const R = { tl: { x: sx + M.tl[0] * k, y: sy + M.tl[1] * k }, ux: { x: (M.tr[0] - M.tl[0]) * k, y: (M.tr[1] - M.tl[1]) * k }, vy: { x: (M.bl[0] - M.tl[0]) * k, y: (M.bl[1] - M.tl[1]) * k } };
+      const til = f.type === "koerer" ? f.til : f.type === "holder" ? f.st + 1 : 1;
+      iTavle(R, 200, 24, function () {
+        ctx.fillStyle = "#ffb347"; ctx.font = "bold 15px 'Courier New', monospace"; ctx.textBaseline = "middle";
+        ctx.fillText("1  " + bsNavn(til).toUpperCase(), 6, 13);
+      });
+    }
+  }
+  function tegnBsVaegge() {
+    const i = stopNr(), st = STATIONER[i], L = lavLand(st.tema), tid = performance.now();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const gr = ctx.createLinearGradient(0, 0, 0, laerred.height);
+    gr.addColorStop(0, L.himmel[0]); gr.addColorStop(0.7, L.himmel[1]); gr.addColorStop(1, L.himmel[1]);
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, laerred.width, laerred.height);
+    ctx.restore();
+    ctx.save();
+    const p = punkt(-8, -8);
+    ctx.transform(1, 0.5, 0, 1, p.x, p.y); ctx.scale(1.6, 1.6);
+    tegnUdsigt(ctx, -100, -420, (BS_B + 16) * 48 / 1.6, 30, -40, { tema: st.tema, fart: 0, sti: 3000 + i * 4000, station: -1 }, tid);
+    ctx.restore();
+    const jord = { hotel: "#8f8a52", vinter: "#eef3f7", island: "#e2cc92", mystik: "#2a1e36", by: "#5d5650" }[st.tema];
+    polygon(ctx, [punkt(-8, -8), punkt(BS_B + 8, -8), punkt(BS_B + 8, -4), punkt(-8, -4)], jord);
+    // vejen
+    const Z = 10;
+    const ned = function (q) { return { x: q.x, y: q.y + Z }; };
+    const asfalt = st.tema === "vinter" ? "#6f7378" : st.tema === "mystik" ? "#2b2731" : "#4a4744";
+    polygon(ctx, [ned(punkt(-8, -4)), ned(punkt(BS_B + 8, -4)), ned(punkt(BS_B + 8, 0)), ned(punkt(-8, 0))], asfalt);
+    for (let x = -8; x < BS_B + 8; x += 2.2) polygon(ctx, [ned(punkt(x, -3.95)), ned(punkt(x + 1.2, -3.95)), ned(punkt(x + 1.2, -3.8)), ned(punkt(x, -3.8))], "#e9e2cf");
+    // busbane-felt (gult) ved stoppestedet
+    polygon(ctx, [ned(punkt(2, -0.25)), ned(punkt(17, -0.25)), ned(punkt(17, -0.12)), ned(punkt(2, -0.12))], "#f0c54a");
+    ctx.fillStyle = "#f0c54a"; ctx.font = "bold 18px Georgia, serif"; ctx.textAlign = "center";
+    ctx.save(); const q = ned(punkt(16, -1.4)); ctx.translate(q.x, q.y); ctx.transform(1, 0.5, -1, 0.5, 0, 0); ctx.fillText("BUS", 0, 0); ctx.restore();
+    ctx.textAlign = "start";
+    if (st.tema === "vinter") for (let x = -8; x < BS_B + 8; x += 0.5) polygon(ctx, [ned(punkt(x, -0.5)), ned(punkt(x + 0.5, -0.5)), ned(punkt(x + 0.5, -0.05)), ned(punkt(x, -0.05))], "rgba(255,255,255," + (0.5 + ((x * 7) % 3) * 0.12) + ")");
+    // kantstenen
+    polygon(ctx, [punkt(-8, 0), punkt(BS_B + 8, 0), ned(punkt(BS_B + 8, 0)), ned(punkt(-8, 0))], "#a49c92");
+    tegnBusUdefra(i, tid);
+    // venstre side: hotellets facade (ved hotellet) eller en lav mur med hæk
+    const vh = i === 0 ? 230 : 70;
+    for (let y = 0; y < BS_D; y++) pixelVaeg(punkt(0, y + 1), punkt(0, y), vh, true);
+    ctx.save(); vægTransform(0, true);
+    if (i === 0) {
+      ctx.fillStyle = "#6e1c2a"; ctx.fillRect(0, -vh, BS_D * 48, vh);
+      for (let n = 0; n < 3; n++) {
+        const u = 28 + n * 92;
+        ctx.fillStyle = "#c9a04a"; ctx.fillRect(u - 3, -186, 58, 96);
+        const g2 = ctx.createLinearGradient(0, -183, 0, -93); g2.addColorStop(0, "#ffe6ad"); g2.addColorStop(1, "#d79a52");
+        ctx.fillStyle = g2; ctx.fillRect(u, -183, 52, 90);
+        ctx.fillStyle = "rgba(91,18,32,0.55)"; ctx.fillRect(u + 24, -183, 3, 90); ctx.fillRect(u, -140, 52, 3);
+      }
+      ctx.fillStyle = "#c9a04a"; ctx.fillRect(0, -vh, BS_D * 48, 6); ctx.fillRect(0, -62, BS_D * 48, 4);
+      ctx.fillStyle = "#4b1620"; ctx.fillRect(0, -58, BS_D * 48, 58);
+      ctx.fillStyle = "#1d3a6e"; ctx.fillRect(BS_D * 48 - 150, -vh + 14, 130, 32);
+      ctx.strokeStyle = "#c9a04a"; ctx.lineWidth = 2; ctx.strokeRect(BS_D * 48 - 150, -vh + 14, 130, 32);
+      ctx.save(); ctx.translate(BS_D * 48 - 85, -vh + 31); ctx.scale(-1, 1);       // væggen er spejlet – vend teksten
+      ctx.fillStyle = "#fbefd2"; ctx.font = "bold 15px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("VERA BUS 🚌", 0, 0); ctx.restore(); ctx.textAlign = "start";
+    } else {
+      ctx.fillStyle = "#9c8f80"; ctx.fillRect(0, -vh, BS_D * 48, vh);
+      for (let u = 0; u < BS_D * 48; u += 24) for (let v = -vh; v < 0; v += 12) { ctx.fillStyle = ((u / 24 + v / 12) & 1) ? "#8f8274" : "#a69a8b"; ctx.fillRect(u + ((v / 12) & 1 ? 12 : 0), v, 23, 11); }
+      const hk = { vinter: "#e8eef3", island: "#4f8f3a", mystik: "#3a2a50", by: "#3f6b34" }[st.tema];
+      for (let u = 0; u < BS_D * 48; u += 9) { ctx.fillStyle = hk; ctx.beginPath(); ctx.arc(u + 4, -vh - 4, 9, 0, 7); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  function tegnBsGulv() {
+    const i = stopNr(), tema = STATIONER[i].tema;
+    const F = { hotel: ["#cbbfae", "#c4b7a5", "#b3a593"], vinter: ["#f3f6f9", "#eaf0f4", "#d5dee6"], island: ["#e8d8b4", "#e0cfa9", "#c9b48a"],
+      mystik: ["#4a3d56", "#453951", "#33293f"], by: ["#aca59f", "#a49d97", "#8e8781"] }[tema];
+    polygon(ctx, [punkt(0, BS_D), punkt(BS_B, BS_D), punkt(BS_B, BS_D + 12), punkt(0, BS_D + 12)], F[2]);
+    if (i > 0) {
+      const S = BY_FARVER[tema].sti;
+      for (let x = BS_PORT_X; x < BS_PORT_X + 4; x++) for (let y = BS_D - 1; y < BS_D + 12; y++)
+        polygon(ctx, [punkt(x, y), punkt(x + 1, y), punkt(x + 1, y + 1), punkt(x, y + 1)], (x + y) % 3 ? S[0] : S[1], S[2]);
+    }
+    ctx.lineWidth = 0.5;
+    for (let x = 0; x < BS_B; x++) for (let y = 0; y < BS_D; y++) {
+      if (i > 0 && y === BS_D - 1 && x >= BS_PORT_X && x < BS_PORT_X + 4) continue;
+      polygon(ctx, [punkt(x, y), punkt(x + 1, y), punkt(x + 1, y + 1), punkt(x, y + 1)], (x * 3 + y * 5) % 4 < 2 ? F[0] : F[1], F[2]);
+    }
+    polygon(ctx, [punkt(0, 0), punkt(BS_B, 0), punkt(BS_B, 0.18), punkt(0, 0.18)], "#ece7df");
+    // ledelinjer (riller) hen til dørene
+    BUS_DOERE.forEach(function (x, n) {
+      polygon(ctx, [punkt(x + 0.08, 0.25), punkt(x + 0.92, 0.25), punkt(x + 0.92, 0.95), punkt(x + 0.08, 0.95)], "#e8c547");
+      for (let r = 0; r < 4; r++) polygon(ctx, [punkt(x + 0.18 + r * 0.2, 0.32), punkt(x + 0.26 + r * 0.2, 0.32), punkt(x + 0.26 + r * 0.2, 0.88), punkt(x + 0.18 + r * 0.2, 0.88)], "#c9a332");
+      const q = punkt(x + 0.5, 1.25);
+      ctx.fillStyle = "#1d3a6e"; ctx.font = "bold 9px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(n ? "FORDØR" : "MIDTERDØR", q.x, q.y); ctx.textAlign = "start";
+    });
+  }
+  function tegnBusSkilt(m) {
+    const R = tavleRamme(m);
+    if (!R) return;
+    const i = stopNr() >= 0 ? stopNr() : byNr(), W = 120, H = 150;
+    const linjer = bcfg.aktiv ? bNaeste(i < 0 ? 0 : i, 4) : [];
+    iTavle(R, W, H, function () {
+      ctx.fillStyle = "#fbf4e4"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#1d3a6e"; ctx.fillRect(0, 0, W, 26);
+      ctx.fillStyle = "#fbefd2"; ctx.font = "bold 13px Georgia, serif"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+      ctx.fillText("LINJE 1", W / 2, 13);
+      ctx.fillStyle = "#1d3a6e"; ctx.font = "bold 11px Georgia, serif";
+      ctx.fillText(bsNavn(i < 0 ? 0 : i).toUpperCase(), W / 2, 38);
+      ctx.textAlign = "start"; ctx.font = "bold 12px 'Courier New', monospace";
+      if (!linjer.length) { ctx.fillStyle = "#b0182a"; ctx.fillText("Ingen busser", 8, 70); }
+      linjer.forEach(function (a, n) {
+        ctx.fillStyle = n === 0 ? "#b0182a" : "#2a2420";
+        ctx.fillText(kl(a.afgang), 8, 62 + n * 22);
+        ctx.font = "10px Georgia, serif"; ctx.fillText("→ " + bsNavn((i < 0 ? 0 : i) + 1).slice(0, 9), 52, 62 + n * 22); ctx.font = "bold 12px 'Courier New', monospace";
+      });
+    });
+  }
+
+  // ---------- tegning: bussen indefra ----------
+  function busUdsigt() {
+    const f = bFase();
+    if (f.type === "koerer") { const s = bStraekning(f); return { tema: STATIONER[f.til % 5].tema, fart: s.fart, sti: (f.runde * 5 + f.fra) * 6000 + s.x * 6000, station: -1 }; }
+    return { tema: STATIONER[f.st % 5].tema, fart: 0, sti: (f.runde * 5 + (f.st || 5)) * 6000, station: -1 };
+  }
+  function tegnBusVaegge() {
+    const tid = performance.now(), info = busUdsigt(), f = bFase(), vh = VH_BUS;
+    const aaben = f.type === "holder" && f.doere;
+    ctx.save(); vægTransform(0, false);
+    // væggen: blå nederst, creme øverst, guldlister
+    ctx.fillStyle = "#efe6d2"; ctx.fillRect(0, -vh, BUS_B * 48, vh);
+    ctx.fillStyle = "#1d2d50"; ctx.fillRect(0, -66, BUS_B * 48, 66);
+    ctx.fillStyle = "#c9a04a"; ctx.fillRect(0, -68, BUS_B * 48, 3); ctx.fillRect(0, -vh, BUS_B * 48, 4);
+    ctx.fillStyle = "#e3d6ba"; ctx.fillRect(0, -vh + 4, BUS_B * 48, 22);
+    // vinduerne
+    const vind = [[0.15, 1.85], [2.15, 3.85], [4.15, 5.85], [8.15, 9.85], [10.15, 11.85], [14.15, 15.85]];
+    vind.forEach(function (w) {
+      const u0 = w[0] * 48, u1 = w[1] * 48, v0 = -172, v1 = -78;
+      ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(u0, v0, u1 - u0, v1 - v0, 10) : ctx.rect(u0, v0, u1 - u0, v1 - v0); ctx.clip();
+      tegnUdsigt(ctx, u0, v0, u1, v1, -116, info, tid);
+      const gl = ctx.createLinearGradient(u0, v0, u1, v1);
+      gl.addColorStop(0, "rgba(255,255,255,0.12)"); gl.addColorStop(0.5, "rgba(255,255,255,0)"); gl.addColorStop(1, "rgba(255,255,255,0.05)");
+      ctx.fillStyle = gl; ctx.fillRect(u0, v0, u1 - u0, v1 - v0);
+      ctx.restore();
+      ctx.strokeStyle = "#2a2a2e"; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(u0, v0, u1 - u0, v1 - v0, 10) : ctx.rect(u0, v0, u1 - u0, v1 - v0); ctx.stroke();
+      ctx.strokeStyle = "#c9a04a"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#2a2a2e"; ctx.fillRect(u0, -128, u1 - u0, 3);         // vinduets tværliste
+      // STOP-knap under vinduet
+      ctx.fillStyle = "#1d2d50"; ctx.fillRect((u0 + u1) / 2 - 7, -60, 14, 10);
+      ctx.fillStyle = "#d63a3a"; ctx.beginPath(); ctx.arc((u0 + u1) / 2, -55, 3.5, 0, 7); ctx.fill();
+    });
+    // dørene (dobbelte glasdøre, glider til siden når bussen holder)
+    BUS_INDE.forEach(function (x) {
+      const u0 = x * 48 + 2, u1 = x * 48 + 46, v0 = -186, v1 = 0;
+      ctx.save(); ctx.beginPath(); ctx.rect(u0, v0, u1 - u0, v1 - v0); ctx.clip();
+      if (aaben) {
+        tegnUdsigt(ctx, u0, v0, u1, v1, -120, Object.assign({}, info, { fart: 0 }), tid);
+        ctx.fillStyle = "#b8ac9c"; ctx.fillRect(u0, -40, u1 - u0, 40);
+        ctx.fillStyle = "#ece7df"; ctx.fillRect(u0, -42, u1 - u0, 4);
+      } else {
+        tegnUdsigt(ctx, u0, v0, u1, v1, -120, info, tid);
+        ctx.fillStyle = "rgba(30,40,70,0.35)"; ctx.fillRect(u0, v0, u1 - u0, v1 - v0);
+      }
+      ctx.restore();
+      const aab = aaben ? 18 : 0;
+      ctx.fillStyle = "rgba(170,200,230,0.25)";
+      ctx.fillRect(u0 - aab, v0, 22, v1 - v0); ctx.fillRect(u0 + 22 + aab, v0, 22, v1 - v0);
+      ctx.strokeStyle = "#c9a04a"; ctx.lineWidth = 2;
+      ctx.strokeRect(u0 - aab, v0, 22, v1 - v0); ctx.strokeRect(u0 + 22 + aab, v0, 22, v1 - v0);
+      ctx.strokeStyle = "#2a2a2e"; ctx.lineWidth = 4; ctx.strokeRect(u0 - 2, v0 - 2, u1 - u0 + 4, v1 - v0 + 2);
+      // lys over døren: grøn når den er åben
+      ctx.fillStyle = aaben ? "#3bff7a" : "#5a2a2a"; ctx.beginPath(); ctx.arc((u0 + u1) / 2, -194, 4, 0, 7); ctx.fill();
+    });
+    // LED-skærmen: næste stop
+    const u = 9 * 48, w = 4 * 48;
+    ctx.fillStyle = "#0b0d12"; ctx.fillRect(u, -vh + 6, w, 20);
+    ctx.strokeStyle = "#c9a04a"; ctx.lineWidth = 1.5; ctx.strokeRect(u, -vh + 6, w, 20);
+    ctx.fillStyle = "#ffb347"; ctx.font = "bold 11px 'Courier New', monospace"; ctx.textBaseline = "middle";
+    const tekst = f.type === "koerer" ? "NÆSTE STOP: " + bsNavn(f.til).toUpperCase() : f.type === "holder" ? bsNavn(f.st).toUpperCase() + (f.st === 0 && f.runde > 0 ? " · ENDESTATION" : "") : "VERA BUS";
+    ctx.save(); ctx.beginPath(); ctx.rect(u + 2, -vh + 6, w - 48, 20); ctx.clip();
+    const tw = ctx.measureText(tekst).width;
+    ctx.fillText(tekst, tw > w - 56 ? u + w - 48 - ((tid / 25) % (tw + w - 48)) : u + 6, -vh + 16.5);
+    ctx.restore();
+    ctx.fillStyle = "#ffd166"; ctx.textAlign = "right"; ctx.fillText(kl(nu()), u + w - 4, -vh + 16.5); ctx.textAlign = "start";
+    // gul gelænderstang langs loftet
+    ctx.fillStyle = "#e3b23c"; ctx.fillRect(0, -vh + 32, BUS_B * 48, 3);
+    ctx.restore();
+    // bagvæggen med bagruden
+    ctx.save(); vægTransform(0, true);
+    ctx.fillStyle = "#efe6d2"; ctx.fillRect(0, -vh, BUS_D * 48, vh);
+    ctx.fillStyle = "#1d2d50"; ctx.fillRect(0, -66, BUS_D * 48, 66);
+    ctx.fillStyle = "#c9a04a"; ctx.fillRect(0, -68, BUS_D * 48, 3); ctx.fillRect(0, -vh, BUS_D * 48, 4);
+    ctx.save(); ctx.beginPath(); ctx.rect(30, -180, 180, 96); ctx.clip();
+    tegnUdsigt(ctx, 30, -180, 210, -84, -116, Object.assign({}, info, { sti: 0 }), tid);
+    ctx.restore();
+    ctx.strokeStyle = "#2a2a2e"; ctx.lineWidth = 6; ctx.strokeRect(30, -180, 180, 96);
+    ctx.restore();
+  }
+  function tegnBusGulv() {
+    ctx.lineWidth = 0.5;
+    for (let x = 0; x < BUS_B; x++) for (let y = 0; y < BUS_D; y++) {
+      const gang = y === 2;
+      polygon(ctx, [punkt(x, y), punkt(x + 1, y), punkt(x + 1, y + 1), punkt(x, y + 1)], gang ? ((x & 1) ? "#565c72" : "#525870") : ((x + y) & 1 ? "#3b4256" : "#373e52"), "#2c3244");
+    }
+    // prikker i gummigulvet
+    ctx.fillStyle = "rgba(255,255,255,0.06)";
+    for (let x = 0; x < BUS_B; x += 0.5) for (let y = 0; y < BUS_D; y += 0.5) { const q = punkt(x + 0.25, y + 0.25); ctx.fillRect(q.x, q.y, 1.5, 1); }
+    BUS_INDE.forEach(function (x) {
+      polygon(ctx, [punkt(x, 0), punkt(x + 1, 0), punkt(x + 1, 1), punkt(x, 1)], "rgba(232,197,71,0.18)");
+      polygon(ctx, [punkt(x, 0.9), punkt(x + 1, 0.9), punkt(x + 1, 1), punkt(x, 1)], "#e8c547");
+      polygon(ctx, [punkt(x, 0), punkt(x + 0.08, 0), punkt(x + 0.08, 1), punkt(x, 1)], "#e8c547");
+      polygon(ctx, [punkt(x + 0.92, 0), punkt(x + 1, 0), punkt(x + 1, 1), punkt(x + 0.92, 1)], "#e8c547");
+    });
+    // barnevognsplads ved midterdøren
+    const q = punkt(7.5, 3.5);
+    ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.font = "bold 16px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("♿ 👶", q.x, q.y); ctx.textAlign = "start";
+  }
+  // gule stænger at holde fast i
+  function busStaenger(ting) {
+    [[1.95, 1.95], [5.95, 1.95], [9.95, 1.95], [3.95, 3.05], [7.95, 3.05], [11.95, 3.05]].forEach(function (s) {
+      ting.push({ dybde: s[0] + s[1] - 0.2, tegn: function () {
+        const a = punkt(s[0], s[1]);
+        ctx.strokeStyle = "#c9932c"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x, a.y - VH_BUS + 32); ctx.stroke();
+        ctx.strokeStyle = "#f6d27a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a.x - 1, a.y); ctx.lineTo(a.x - 1, a.y - VH_BUS + 32); ctx.stroke();
+        ctx.fillStyle = "#d63a3a"; ctx.fillRect(a.x - 3, a.y - 92, 6, 7);
+      } });
+    });
+  }
+
+  // ---------- chaufføren og kontrolløren (blå uniform + kasket) ----------
+  const BLAA = { skjorte: "#1d3a6e", underdel: "#1a2033", sko: "#111317" };
+  const BUS_VALG = [
+    { type: "dreng", farver: { dreng: BLAA }, ting: { dreng: {} } },
+    { type: "pige", farver: { pige: BLAA }, ting: { pige: {} } }
+  ];
+  const CHAUF = { navn: "🚌 Chauffør", valg: BUS_VALG[0], x: 14, y: 4, retning: "ned-hoejre", rute: [], trin: 0, sidder: true, saede: null };
+  const BKONTROL = { navn: "🎫 Buskontrollør", valg: BUS_VALG[1], x: 1, y: 2, retning: "ned-hoejre", rute: [], trin: 0, sidder: false };
+  function chauffoerSiger(t) { try { window.sig(CHAUF, CHAUF.navn, t); } catch (e) {} }
+  function tegnBusKasket(g) {
+    const r = { "ned": 0, "ned-venstre": 0, "venstre": 3, "ned-hoejre": 1, "hoejre": 1, "op-hoejre": 2, "op": 2, "op-venstre": 3 }[g.retning] || 0;
+    const im = hentBillede("billeder/tog/bus-kasket-" + r + ".png?r=1");
+    if (!billedeKlar(im)) return;
+    const h = hovedPaa(g), s = 0.5 * KASKET_S;
+    const ned = g.sidder && g.saede ? (MOEBEL_TYPER[g.saede.type].saede || 0) - 10 : 0;
+    ctx.drawImage(im, Math.round(h.x + KASKET_DX - im.naturalWidth * s / 2), Math.round(h.y + KASKET_DY + ned - im.naturalHeight * s), im.naturalWidth * s, im.naturalHeight * s);
+  }
+  let bKontrolTjek = "";
+  function bKontrolSted() {
+    const f = bFase();
+    if (f.type !== "koerer") return null;
+    const lang = f.t1 - f.t0, start = f.t0 + 8000, slut = f.t1 - Math.min(25000, lang * 0.25);
+    const frem = (f.runde * 5 + f.fra) % 2 === 0;
+    const a = Math.max(0, Math.min(1, (nu() - start) / (slut - start)));
+    return { x: frem ? 0.8 + a * 11.5 : 12.3 - a * 11.5, frem: frem, gaar: a > 0 && a < 1, f: f };
+  }
+  function busKontrolTing(ting) {
+    const k = bKontrolSted();
+    if (!k) return;
+    BKONTROL.x = k.x - 0.5; BKONTROL.y = 2;
+    BKONTROL.valg = BUS_VALG[(k.f.runde + 1) % 2];
+    BKONTROL.retning = k.gaar ? (k.frem ? "ned-hoejre" : "op-venstre") : "ned";
+    BKONTROL.rute = k.gaar ? [{ x: BKONTROL.x, y: 2 }] : [];
+    BKONTROL.trin = k.x * 2.2;
+    if (k.gaar) {
+      const fe = figurFelt(), noegle = k.f.runde + ":" + k.f.fra;
+      if (bKontrolTjek !== noegle && Math.abs(fe.x + 0.5 - k.x) < 1.3) { bKontrolTjek = noegle; busBilletKontrol(k.f); }
+    }
+    ting.push({ dybde: BKONTROL.x + BKONTROL.y + 0.1, tegn: function () { try { tegnHalGaest(BKONTROL); tegnBusKasket(BKONTROL); } catch (e) {} } });
+  }
+  function bKontrolSiger(t) { try { window.sig(BKONTROL, BKONTROL.navn, t); } catch (e) {} }
+  function busBilletKontrol(f) {
+    bKontrolSiger("Billetkontrol 🎫 Må jeg se din billet?");
+    setTimeout(function () {
+      if (!iBussen()) return;
+      if (erEjer()) { bKontrolSiger("God tur, direktør 👑"); piip(true); return; }
+      if (erPersonale()) { bKontrolSiger("Hej kollega! 🛡"); piip(true); return; }
+      const b = busBilletNu(f.runde);
+      if (b) {
+        piip(true);
+        bKontrolSiger(b.type === "dag" ? "Dagsbillet – fint! God tur 😊" : "Stemplet og gyldig. God tur 😊");
+        visScan(true, b.type === "dag" ? "Dagsbillet gyldig til kl. " + kl(b.gyldig_til) : "Enkeltbillet stemplet på denne tur", "Billetkontrol OK");
+        return;
+      }
+      piip(false);
+      busSnyd = { runde: f.runde, st: f.til };
+      bKontrolSiger("Du har ingen gyldig billet. Du skal af ved næste stop: " + bsNavn(f.til) + ".");
+      visScan(false, "Du har ingen gyldig busbillet. Du bliver sat af ved næste stop: " + bsNavn(f.til) + ".", "Billetkontrol");
+    }, 1400);
+  }
+  function busTing(ting) {
+    if (iBussen()) {
+      busStaenger(ting);
+      const fs = moeblerIRummet.find(function (m) { return m.busFoerer; });
+      if (fs) {
+        CHAUF.saede = fs; CHAUF.x = fs.x; CHAUF.y = fs.y;
+        CHAUF.valg = BUS_VALG[bFase().runde % 2];
+        ting.push({ dybde: moebelDybde(fs) + 0.05, tegn: function () { try { tegnHalGaest(CHAUF); tegnBusKasket(CHAUF); } catch (e) {} } });
+      }
+      busKontrolTing(ting);
+    }
+    if (iBusVerden() || iBy()) moeblerIRummet.forEach(function (m) {
+      if (m.type === "bus-skilt") ting.push({ dybde: moebelDybde(m) + 0.02, tegn: function () { tegnBusSkilt(m); } });
+    });
+  }
+
+  // ---------- rejsen: meddelelser, ind og ud ----------
+  let bSidstFase = "";
+  function busMeddel(tekst, tale) { dingDong(); siger(tale || tekst); sig("🔔 " + tekst); }
+  setInterval(function () {
+    const f = bFase();
+    const noegle = f.type + "|" + (f.st != null ? f.st : f.til) + "|" + f.runde;
+    if (noegle !== bSidstFase) { const foer = bSidstFase; bSidstFase = noegle; if (foer) busFaseSkift(f); }
+    if (iBussen() && f.type === "koerer" && f.t1 - nu() < 20000 && f.t1 - nu() > 18500)
+      busMeddel("Næste stop: " + bsNavn(f.til) + (f.til === 5 ? " – endestation" : "") + ".", "Næste stop. " + bsNavn(f.til) + ".");
+    if (f.type === "holder" && f.til - nu() < 12000 && f.til - nu() > 10500 && (iBussen() || stopNr() === f.st)) {
+      if (iBussen()) chauffoerSiger("Vi kører om lidt – pas på dørene 🚪");
+      else visToast("🚌 Bussen kører om lidt. Skynd dig, hvis du skal med!");
+    }
+    tegnBusSkaerm();
+  }, 500);
+  function busFaseSkift(f) {
+    if (!iBussen()) return;
+    if (f.type === "koerer") {
+      busMeddel("Vera-bussen linje 1 mod " + bsNavn(f.til) + ". God tur!", "Velkommen om bord. Næste stop er " + bsNavn(f.til) + ".");
+      return;
+    }
+    if (f.type !== "holder") return;
+    const ende = f.st === 0;
+    busMeddel(bsNavn(f.st) + (ende ? ". Endestation – alle bedes stige af." : ". Dørene åbner."), bsNavn(f.st) + (ende ? ". Endestation. Alle bedes stige af. Tak for turen." : "."));
+    if (busSnyd && busSnyd.st % 5 === f.st && !erPersonale()) {
+      busSnyd = null;
+      setTimeout(function () { gaaUdPaaStop(f.st, 1, "🎫 Du er sat af ved " + bsNavn(f.st) + ", fordi du ikke havde en gyldig busbillet."); }, 2500);
+      return;
+    }
+    if (ende && !erPersonale() && !busBilletNu(f.runde)) {
+      setTimeout(function () { if (iBussen()) gaaUdPaaStop(0, 0, "🚌 Endestation Hotel Vera. Tak fordi du kørte med Vera-bussen!"); }, 6000);
+    }
+  }
+  let busFra = -1, busTid = 0;
+  function gaaIndIBus(st, idx) {
+    busTid = Date.now(); busFra = -2;
+    try { gaaTilVaerelse(BUS_ID); } catch (e) { console.warn(e); }
+    try { figur.x = BUS_INDE[idx]; figur.y = 1; figur.rute = []; figur.retning = "ned-venstre"; } catch (e) {}
+    centrerPaaFigur(true);
+    setTimeout(function () {
+      const b = busBilletNu();
+      chauffoerSiger(erEjer() ? "Velkommen om bord, direktør 👑" : b && b.type === "dag" ? "Hej! Dagsbillet – sæt dig bare 😊" : "Hej og velkommen! Find en plads 😊");
+    }, 400);
+  }
+  function gaaUdPaaStop(st, idx, tekst) {
+    busTid = Date.now(); busFra = -2;
+    try { gaaTilVaerelse(bsRum(st % 5)); } catch (e) { console.warn(e); }
+    try { figur.x = BUS_DOERE[idx || 0]; figur.y = 1; figur.rute = []; figur.retning = "ned-venstre"; } catch (e) {}
+    centrerPaaFigur(true);
+    if (tekst) setTimeout(function () { sig(tekst); visToast(tekst); }, 60);
+  }
+  function tilStoppestedet(i) { busTid = Date.now(); busFra = i; gaaTilVaerelse(bsRum(i)); }
+  function fraStoppestedet(i) { busTid = Date.now(); busFra = 100 + i; gaaTilVaerelse(byRum(i)); }
+  let bSidstFelt = "";
+  setInterval(function () {
+    try {
+      if (typeof figur === "undefined") return;
+      const st = stopNr();
+      // porten / stien mellem byen og stoppestedet
+      if (Date.now() - busTid > 1500 && !(figur.rute && figur.rute.length) && !figur.sidde) {
+        const x = Math.round(figur.x), y = Math.round(figur.y);
+        if (iByBus(x, y)) { tilStoppestedet(byNr()); return; }
+        if (iBusPort(x, y)) { fraStoppestedet(st); return; }
+      }
+      if (st >= 0) {
+        const fe = figurFelt(), noegle = st + ":" + fe.x + "," + fe.y;
+        if (noegle === bSidstFelt) return;
+        bSidstFelt = noegle;
+        if (fe.y !== 0) return;
+        const idx = BUS_DOERE.indexOf(fe.x);
+        if (idx < 0) return;
+        const f = bFase();
+        if (busForskydning(st) !== 0 || f.type !== "holder" || f.st !== st) { visToast("🚌 Bussen er her ikke lige nu. Se køreplanen på skiltet."); return; }
+        if (!f.doere) { visToast("🚪 Dørene er lukket – bussen kører nu."); return; }
+        if (erEjer() || erPersonale()) {
+          piip(true); visScan(true, erEjer() ? "👑 Ejer – du kører gratis" : "🛡 Personale – god vagt!", "Chaufføren");
+          setTimeout(function () { gaaIndIBus(st, idx); }, 600); return;
+        }
+        let b = busBilletNu(f.runde);
+        if (!b) { const u = ubrugtEnkelt(); if (u) { stempel(u, f.runde); b = u; } }
+        if (b) {
+          piip(true);
+          visScan(true, b.type === "dag" ? "Dagsbillet · gyldig til kl. " + kl(b.gyldig_til) : "Enkeltbillet stemplet · " + kl(nu()), "Chaufføren: Værsgo!");
+          setTimeout(function () { gaaIndIBus(st, idx); }, 650);
+        } else {
+          piip(false);
+          visScan(false, "Du har ingen busbillet. Køb en i appen Transport (fanen 🚌 Bus) eller i billetautomaten.", "Chaufføren: Billet, tak!");
+          try { figur.rute = []; figur.y = 1; } catch (e) {}
+        }
+        return;
+      }
+      if (iBussen()) {
+        const fe = figurFelt(), noegle = "b:" + fe.x + "," + fe.y;
+        if (noegle === bSidstFelt) return;
+        bSidstFelt = noegle;
+        if (fe.y !== 0) return;
+        const idx = BUS_INDE.indexOf(fe.x);
+        if (idx < 0) return;
+        const f = bFase();
+        if (f.type !== "holder" || !f.doere) { visToast(f.type === "koerer" ? "🚪 Dørene er lukket, mens bussen kører. Tryk STOP – vi holder ved næste stoppested." : "🚪 Dørene er lukket."); try { figur.y = 1; } catch (e) {} return; }
+        gaaUdPaaStop(f.st, idx, "🚏 Velkommen til " + bsNavn(f.st) + "!");
+      }
+    } catch (e) {}
+  }, 150);
+  // gyngen i bussen
+  function busGyng() {
+    const f = bFase();
+    if (!iBussen() || f.type !== "koerer") return 0;
+    const s = bStraekning(f).fart, t = performance.now() / 1000;
+    return (Math.sin(t * 5.1) * 0.6 + Math.sin(t * 1.7) * 0.9) * s;
+  }
+
+  // ---------- 📺 skærmen øverst ----------
+  let bSkaerm = null;
+  function tegnBusSkaerm() {
+    if (!iBusVerden()) { if (bSkaerm) bSkaerm.hidden = true; return; }
+    if (!bSkaerm) {
+      bSkaerm = document.createElement("div"); bSkaerm.id = "bs-skaerm"; document.body.appendChild(bSkaerm);
+      bSkaerm.addEventListener("click", function (e) {
+        const k = e.target.closest("[data-bss]");
+        if (!k) return;
+        const h = k.dataset.bss;
+        if (h === "ejernu") busKoerNu(stopNr());
+        else if (h === "ejerfrem") busSpringFrem();
+        else if (h === "ejernormal") busNormal();
+        else if (h === "koeb") aabnBusVindue("koeb");
+        else if (h === "mine") aabnBusVindue("mine");
+        else if (h === "lyd") { lyd = !lyd; localStorage.setItem(LOKAL + "lyd", lyd ? "til" : "fra"); if (lyd) lydKlar(); else try { speechSynthesis.cancel(); } catch (x) {} tegnBusSkaerm(); }
+      });
+    }
+    bSkaerm.hidden = false;
+    const f = bFase(), st = stopNr(), b = busBilletNu(f.runde) || ubrugtEnkelt();
+    let hoved, under;
+    if (f.type === "slukket") { hoved = "Ingen busser lige nu"; under = "Vera-bussen holder pause"; }
+    else if (f.type === "koerer") { hoved = "Næste stop: <b>" + esc(bsNavn(f.til)) + "</b>"; under = "Ankomst " + kl(f.t1) + " · om " + omTid(f.t1 - nu()); }
+    else if (iBussen()) { hoved = "<b>" + esc(bsNavn(f.st)) + "</b> – bussen holder"; under = (f.doere ? "Dørene er åbne · " : "Dørene lukker · ") + "afgang " + kl(f.til) + " (om " + omTid(f.til - nu()) + ")"; }
+    else {
+      const a = bNaeste(st, 1)[0], her = f.type === "holder" && f.st === st;
+      hoved = her ? "Bussen holder her · <b>" + (f.doere ? "STIG PÅ" : "dørene lukker") + "</b>" : "Næste bus: <b>" + (a ? kl(a.afgang) : "--.--") + "</b>";
+      under = her ? "Afgang " + kl(f.til) + " mod " + esc(bsNavn(st + 1)) + " (om " + omTid(f.til - nu()) + ")" : (a ? "om " + omTid(a.afgang - nu()) + " · mod " + esc(bsNavn(st + 1)) : "");
+    }
+    let pos = f.type === "koerer" ? f.fra + bStraekning(f).x : (f.st || 0);
+    const rute = [0, 1, 2, 3, 4, 5].map(function (k) {
+      return "<i class='" + (k < pos ? "forbi" : k === Math.round(pos) && f.type !== "koerer" ? "her" : "") + "' style='left:" + (k * 20) + "%'><em>" + esc(bsNavn(k).replace("Hotel Vera", "Hotel")) + "</em></i>";
+    }).join("") + "<s style='left:" + (pos * 20) + "%'>🚌</s>";
+    const billet = b ? "<button data-bss='mine' class='tg-s-billet'>🎫 " + (b.type === "dag" ? "Dagsbillet" : b.stemplet ? "Stemplet billet" : "Enkeltbillet (ustemplet)") + "</button>" : "<button data-bss='koeb' class='tg-s-billet'>🎫 Køb busbillet</button>";
+    bSkaerm.innerHTML = "<div class='tg-s-top'><span class='tg-s-logo'>VERA <b>BUS</b> · linje 1</span><span class='tg-s-ur'>" + kl(nu()) + "</span></div>" +
+      "<div class='tg-s-hoved'>" + hoved + "</div><div class='tg-s-under'>" + under + "</div><div class='tg-s-rute'>" + rute + "</div>" +
+      (erEjer() ? "<div class='tg-s-ejer'>" + (st >= 0 && !(f.type === "holder" && f.st === st && f.doere) ? "<button data-bss='ejernu'>👑 Kør nu</button>" : "") +
+        (iBussen() ? "<button data-bss='ejerfrem'>⏩ Spring frem</button>" : "") + (busEjerStart != null ? "<button data-bss='ejernormal'>🕒 Normal køreplan</button>" : "") + "</div>" : "") +
+      "<div class='tg-s-bund'>" + billet + "<span></span><button data-bss='lyd' title='Lyd til/fra'>" + (lyd ? "🔊" : "🔇") + "</button></div>";
+  }
+
+  // ---------- 🎫 køb (appen Transport + billetautomaten ved stoppestedet) ----------
+  function tegnBusKoeb(el) {
+    if (!bcfg.aktiv) { el.innerHTML = "<div class='tgx-tom'>🚌 Vera-bussen holder pause lige nu.</div>"; return; }
+    const ejer = erEjer();
+    el.innerHTML = "<div class='bsx-intro'>🚌 <b>Linje 1</b> kører rundt: Hotel Vera → Vinterby → Vera Island → Mystik By → Vera By → hjem. Hele turen tager " + Math.round(bRundeL() / 60000) + " min.</div>" +
+      [["enkelt", "Enkeltbillet", "Én tur med bussen. Chaufføren stempler den, når du stiger på – så gælder den, til bussen er tilbage ved hotellet.", "🎫"],
+       ["dag", "Dagsbillet", "Kør så meget du vil i 24 timer. Stig af og på, hvor du vil.", "🌞"]].map(function (t) {
+        return "<div class='bsx-kort'><div class='bsx-ik'>" + t[3] + "</div><div class='bsx-tekst'><b>" + t[1] + "</b><small>" + t[2] + "</small></div>" +
+          "<button data-bsx-koeb='" + t[0] + "'" + (bvalg.koeber ? " disabled" : "") + ">" + (ejer ? "Gratis 👑" : BUS_PRIS[t[0]] + " ⭐") + "</button></div>";
+      }).join("") +
+      "<div class='tgx-fejl'>" + esc(bvalg.fejl || bdata.fejl) + "</div>" +
+      "<p class='tgx-hjaelp'>Gå hen til bussens dør ved stoppestedet – så viser du billetten til chaufføren automatisk.</p>";
+  }
+  function tegnBusMine(el) {
+    const f = bFase();
+    const l = bdata.mine.slice().filter(function (b) { return b.type === "dag" ? b.gyldig_til > nu() - 3600000 : (!b.stemplet || billetGyldig(b, f.runde) || nu() - b.stemplet < 3600000); }).reverse();
+    if (!l.length) { el.innerHTML = "<div class='tgx-tom'>🎫 Du har ingen busbilletter.<br><button data-bsx-fane='koeb'>Køb en billet</button></div>"; return; }
+    el.innerHTML = l.map(function (b) {
+      let status, kl_ = "";
+      if (b.type === "dag") { status = b.gyldig_til > nu() ? "Gyldig til " + kl(b.gyldig_til) : "Udløbet"; kl_ = b.gyldig_til > nu() ? "nu" : "brugt"; }
+      else if (!b.stemplet) status = "Ikke stemplet endnu";
+      else if (billetGyldig(b, f.runde)) { status = "Stemplet – gælder nu"; kl_ = "nu"; }
+      else { status = "Brugt"; kl_ = "brugt"; }
+      return "<div class='tgx-billet bsx-billet " + kl_ + "'><div class='tgx-b-top'><span>VERA <b>BUS</b></span><em>" + status + "</em></div>" +
+        "<div class='tgx-b-rejse'><div><small>Billet</small><b>" + (b.type === "dag" ? "🌞 Dagsbillet" : "🎫 Enkeltbillet") + "</b></div><i>🚌</i><div><small>Linje</small><b>1 · rundtur</b></div></div>" +
+        "<div class='tgx-b-info'><div><small>Købt</small><b>" + kl(b.koebt) + "</b></div><div><small>Stemplet</small><b>" + (b.stemplet ? kl(b.stemplet) : "–") + "</b></div><div></div><div><small>Pris</small><b>" + b.pris + " ⭐</b></div></div>" +
+        stregkode(b.kode || ("B" + b.id)) + "<div class='tgx-b-kode'>" + esc(b.kode || ("B" + b.id)) + "</div></div>";
+    }).join("");
+  }
+  function tegnBusAfgange(el) {
+    if (!bcfg.aktiv) { el.innerHTML = "<div class='tgx-tom'>🚌 Ingen busser lige nu.</div>"; return; }
+    const f = bFase();
+    let h = "<div class='tgx-nu'>" + (f.type === "koerer" ? "🚌 Bussen kører nu mod <b>" + esc(bsNavn(f.til)) + "</b> (ankomst " + kl(f.t1) + ")" : "🚏 Bussen holder ved <b>" + esc(bsNavn(f.st)) + "</b> (afgang " + kl(f.til) + ")") + "</div>";
+    const runder = bNaeste(0, 3).map(function (a) { return a.runde; });
+    if (f.type !== "holder" || f.st !== 0) runder.unshift(f.runde);
+    h += "<table class='tgx-tavle bsx-tavle'><tr><th>Stop</th>" + runder.slice(0, 3).map(function () { return "<th>Afgang</th>"; }).join("") + "</tr>" +
+      [0, 1, 2, 3, 4].map(function (k) {
+        return "<tr><td style='text-align:left'>" + esc(bsNavn(k)) + "</td>" + runder.slice(0, 3).map(function (r) { const t = bAfgang(r, k); return "<td" + (t < nu() ? " style='opacity:.4'" : "") + ">" + kl(t) + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</table>";
+    el.innerHTML = h;
+  }
+  function tegnBusBilletter(el) {
+    if (!el) return;
+    const faner = "<div class='tgx-faner'>" + [["koeb", "🎫 Køb"], ["mine", "🗂 Mine"], ["afgange", "🕒 Køreplan"]].map(function (f) {
+      return "<button data-bsx-fane='" + f[0] + "'" + (bvalg.fane === f[0] ? " class='valgt'" : "") + ">" + f[1] + "</button>";
+    }).join("") + "</div>";
+    const rul = el.querySelector(".tgx-krop"), top = rul ? rul.scrollTop : 0;
+    el.innerHTML = faner + "<div class='tgx-krop'></div>";
+    const k = el.querySelector(".tgx-krop");
+    if (bvalg.fane === "mine") tegnBusMine(k); else if (bvalg.fane === "afgange") tegnBusAfgange(k); else tegnBusKoeb(k);
+    k.scrollTop = top;
+  }
+  document.addEventListener("click", function (e) {
+    const t = e.target.closest && e.target.closest(".bsx button");
+    if (!t) return;
+    if (t.dataset.bsxFane) { bvalg.fane = t.dataset.bsxFane; bvalg.fejl = ""; tegnBusSteder(); }
+    else if (t.dataset.bsxKoeb) busKoeb(t.dataset.bsxKoeb);
+  });
+  function aabnBusVindue(fane) {
+    let v = document.getElementById("bs-vindue");
+    if (!v) {
+      v = document.createElement("div"); v.id = "bs-vindue";
+      v.innerHTML = "<div class='tg-v-top'><b>🎫 Billetautomat · Vera-bussen</b><button class='tg-v-luk'>✕</button></div><div class='tgx bsx tg-v-krop'></div>";
+      document.body.appendChild(v);
+      v.querySelector(".tg-v-luk").addEventListener("click", function () { v.remove(); });
+    }
+    bvalg.fane = fane || "koeb";
+    busHent(true).then(tegnBusSteder);
+    tegnBusSteder();
+  }
+  function tegnBusSteder() {
+    const v = document.querySelector("#bs-vindue .bsx");
+    if (v) tegnBusBilletter(v);
+    if (appEl && appMode === "bus") tegnApp();
+    tegnBusSkaerm();
+  }
+  setInterval(function () { if (document.getElementById("bs-vindue") || (appEl && appMode === "bus")) tegnBusSteder(); }, 5000);
+  function busAppAaben() { return !!appEl && appMode === "bus"; }
+
+  // klik ved stoppestedet: billetautomaten, skiltet og bussens døre
+  vent(function () { return typeof laerred !== "undefined" && typeof moebelSted === "function" && typeof gaaTil === "function"; }, function () {
+    laerred.addEventListener("click", function (e) {
+      if (!(iBusVerden() || iBy()) || valgtType || e.ctrlKey || e.metaKey) return;
+      if (typeof byggerNu !== "undefined" && byggerNu) return;
+      const u = underMus(e, function (m) { return m.type === "tg-billetautomat" || m.type === "bus-skilt" || m.type === "bus-stempel"; });
+      if (u.m && (iBusVerden() || u.m.type === "bus-skilt")) {
+        e.stopImmediatePropagation();
+        const m = u.m;
+        if (m.type === "bus-stempel") { const b = busBilletNu(); visToast(b ? "🎫 Din billet er gyldig på denne tur." : "🎫 Du har ingen gyldig billet. Køb en i appen Transport."); return; }
+        if (iBy()) { gaaTil(BY_BUS_X, BY_BUS_Y[0]); return; }
+        gaaHenTil(m, m.x, m.y + 1, function () { aabnBusVindue(m.type === "bus-skilt" ? "afgange" : "koeb"); });
+        return;
+      }
+      const st = stopNr();
+      if (st >= 0 && busForskydning(st) === 0) {
+        for (let n = 0; n < 2; n++) {
+          const p = punkt(BUS_DOERE[n] + 0.5, -0.9);
+          if (Math.abs(u.sx - p.x) < 30 && u.sy < p.y + 10 && u.sy > p.y - 140) { e.stopImmediatePropagation(); gaaTil(BUS_DOERE[n], 0); return; }
+        }
+      }
+    }, true);
+  });
+
+  // ---------- 👑 ejerpanel: fanen 🚌 Bus (under 🚂 Vera Express) ----------
+  let bsSalg = null, bsSalgFejl = "";
+  function hentBusSalg() {
+    if (!online()) { bsSalg = bdata.mine.map(function (b) { return Object.assign({ spiller: mig() }, b, { stemplet: !!b.stemplet }); }); tegnPanel(); return; }
+    kald("hv_bus_salg").then(function (r) { bsSalg = r || []; bsSalgFejl = ""; tegnPanel(); }).catch(function (e) { bsSalgFejl = manglerDb(e) ? BUS_DB_FEJL : e.message; tegnPanel(); });
+  }
+  function busPanelHtml() {
+    const f = bFase();
+    const status = f.type === "slukket" ? "⏸ Slukket – bussen holder ved Hotel Vera" : f.type === "koerer" ? "🚌 Kører mod " + bsNavn(f.til) + " (ankomst " + kl(f.t1) + ")" : "🚏 Holder ved " + bsNavn(f.st) + " (afgang " + kl(f.til) + ")";
+    const salg = bsSalg || [];
+    const idag = salg.filter(function (s) { return nu() - s.koebt < 86400000; });
+    let h = "<div class='tgp-boks bsp'><h4>" + status + "</h4><p>Linje 1 · hele turen tager " + Math.round(bRundeL() / 60000) + " min. Enkeltbillet " + BUS_PRIS.enkelt + " ⭐ · dagsbillet " + BUS_PRIS.dag + " ⭐.</p>" +
+      "<div class='tgp-knapper'><button data-bsp='gaa' data-st='0'>🚏 Gå til busstoppestedet</button><button data-bsp='ind'>🚌 Gå ind i bussen</button>" +
+      (erEjer() ? "<button data-bsp='aktiv'>" + (bcfg.aktiv ? "⏸ Sluk bussen" : "▶ Tænd bussen") + "</button>" : "") + "</div>" +
+      "<p>Stoppesteder: " + [0, 1, 2, 3, 4].map(function (i) { return "<button class='tgp-lille' data-bsp='gaa' data-st='" + i + "'>" + esc(bsNavn(i)) + "</button>"; }).join(" ") + "</p></div>";
+    if (erEjer()) h += "<div class='tgp-boks bsp'><h4>🕒 Bussens køreplan</h4>" +
+      "<label>Holder ved hotellet (sek) <input type='number' id='bsp-ombord' value='" + bcfg.ombord + "' min='20' max='900'></label> " +
+      "<label>Kører mellem stop (sek) <input type='number' id='bsp-rejse' value='" + bcfg.rejse + "' min='20' max='1800'></label> " +
+      "<label>Holder ved stop (sek) <input type='number' id='bsp-ophold' value='" + bcfg.ophold + "' min='15' max='600'></label>" +
+      "<div class='tgp-knapper'><button data-bsp='gem'>💾 Gem køreplan</button></div><p><small>Når du gemmer, starter bussen forfra ved hotellet.</small></p></div>";
+    h += "<div class='tgp-boks bsp'><h4>🎫 Solgte busbilletter (" + idag.length + " i dag · " + idag.reduce(function (s, b) { return s + (b.pris || 0); }, 0) + " ⭐)</h4>" +
+      (bsSalgFejl ? "<div class='tgp-fejl'>⚠️ " + esc(bsSalgFejl) + "</div>" : "") +
+      (salg.length ? salg.slice(0, 40).map(function (b) {
+        return "<div class='tgp-linje'><b>" + esc(b.spiller) + "</b><span>" + (b.type === "dag" ? "🌞 Dagsbillet" : "🎫 Enkelt" + (b.stemplet ? " · stemplet" : "")) + " · " + b.pris + " ⭐ · " + kl(b.koebt) + "</span></div>";
+      }).join("") : "<p>Ingen billetter endnu.</p>") + "</div>";
+    return h;
+  }
+  document.addEventListener("click", function (e) {
+    const k = e.target.closest && e.target.closest("[data-bsp]");
+    if (!k) return;
+    const h = k.dataset.bsp;
+    if (h === "gaa") { try { ejerVindue.hidden = true; } catch (x) {} tilStoppestedet(+k.dataset.st); }
+    else if (h === "ind") { try { ejerVindue.hidden = true; } catch (x) {} gaaIndIBus(0, 0); }
+    else if (h === "aktiv" || h === "gem") {
+      const ny = Object.assign({}, bcfg);
+      if (h === "aktiv") ny.aktiv = !bcfg.aktiv;
+      else {
+        ["ombord", "rejse", "ophold"].forEach(function (n) { const v = +document.getElementById("bsp-" + n).value; if (v > 0) ny[n] = v; });
+        ny.start = nu();
+      }
+      const gem = function (c) { bcfg = Object.assign(bcfg, c); localStorage.setItem(BLOKAL + "cfg", JSON.stringify(bcfg)); visToast("🚌 Bussens køreplan er gemt."); tegnPanel(); };
+      if (!online()) gem(ny);
+      else kald("hv_bus_saet", { p_cfg: ny }).then(gem).catch(function (x) { visToast("⚠️ " + (manglerDb(x) ? BUS_DB_FEJL : x.message)); });
+    }
+  });
+
+  // ---------- sæt det hele i gang ----------
+  function lavBussen() {
+    const rum = function (id, navn, b, d, vh, farver) {
+      INDBYGGEDE_RUM[id] = { id: id, navn: navn, ejer: EJER_NAVNE[0], bredde: b, dybde: d, vaeg: farver[0], gulv1: farver[1], gulv2: farver[2], vaegHoejde: vh, doer: null };
+      if (typeof RF_STANDARD !== "undefined") RF_STANDARD[id] = { vaeg: farver[0], gulv1: farver[1], gulv2: farver[2] };
+    };
+    for (let i = 0; i < 5; i++) rum(bsRum(i), "🚏 " + (i ? bsNavn(i) + " – busstoppested" : "Vera Busstoppested"), BS_B, BS_D, i ? 120 : 230, ["#7b5a44", "#c9bba8", "#bfb19d"]);
+    rum(BUS_ID, "🚌 Vera-bussen", BUS_B, BUS_D, VH_BUS, ["#1d2d50", "#3b4256", "#373e52"]);
+    if (!NAV_RUM.some(function (r) { return r.id === bsRum(0); })) {
+      NAV_RUM.push({ id: bsRum(0), etage: "stue", navn: "🚌 Vera Busstoppested", om: "Tag Vera-bussen rundt til Vinterby, Vera Island, Mystik By og Vera By. Billetter i appen Transport.",
+        billede: "billeder/rum/vera-bus.png", maks: 60, rum: "vaerelse", vaerelse: bsRum(0) });
+    }
+    if (typeof elevatorRum === "function") {
+      const erFoer = elevatorRum;
+      elevatorRum = function () { if (iBussen()) return false; return erFoer.apply(this, arguments); };
+    }
+    // man må ikke sidde på chaufførens plads
+    const sdFoer = saetDig;
+    saetDig = function (m) {
+      if (m && m.busFoerer) { sig("🚌 Det er chaufførens plads. Find et sæde bagved."); try { traedAfMoeblet(m); } catch (e) {} figur.skalSidde = null; return; }
+      return sdFoer.apply(this, arguments);
+    };
+    saetDig.tg = true;
+    // man kan gå gennem porten på stoppestedet
+    const pak = function () {
+      if (typeof kanGaa !== "function" || kanGaa.bsBus) return;
+      const foer = kanGaa;
+      const ny = function (x, y) { try { if (iBusPort(x, y)) return true; } catch (e) {} return foer.apply(this, arguments); };
+      ny.bsBus = true; ny.tbBy = foer.tbBy; ny.feAb = foer.feAb;
+      kanGaa = ny;
+    };
+    pak(); setInterval(pak, 2000);
+    // rum-skift
+    const skFoer = skiftRum;
+    skiftRum = function () {
+      const fra = busFra; busFra = -1;
+      skFoer.apply(this, arguments);
+      try {
+        if (iBusVerden()) {
+          saetZoom();
+          const st = stopNr();
+          if (st >= 0 && fra !== -2) {
+            figur.rute = [];
+            if (fra === st && st > 0) { figur.x = BS_PORT_X + 1; figur.y = BS_D - 2; figur.retning = "ned-venstre"; }
+            else { figur.x = 3; figur.y = 3; figur.retning = "ned-hoejre"; }
+          }
+          if (st >= 0) setTimeout(function () {
+            const a = bNaeste(st, 1)[0];
+            sig("🚏 " + (st === 0 ? "Velkommen til Vera Busstoppested! " : bsNavn(st) + " busstoppested. ") + "Køb billet i appen Transport eller i billetautomaten, og gå hen til bussens dør, når den holder her." +
+              (a && bcfg.aktiv ? " Næste bus kører kl. " + kl(a.afgang) + "." : "") + (st > 0 ? " Porten forrest fører ind til byen." : ""));
+          }, 80);
+          centrerPaaFigur(true);
+          busHent(true);
+        } else if (iBy() && fra >= 100) {
+          figur.rute = []; figur.x = BY_BUS_X - 1; figur.y = BY_BUS_Y[0]; figur.retning = "op-venstre";
+          centrerPaaFigur(true);
+          setTimeout(function () { sig("🏘 Velkommen til " + bsNavn(fra - 100) + "! Stien til højre fører tilbage til busstoppestedet."); }, 90);
+        } else if (!iTogVerden() && !iBy() && zoomFoer !== null && typeof brugerZoom !== "undefined") {
+          brugerZoom = zoomFoer; KAMERA.x = 0; KAMERA.y = 0; zoomFoer = null;
+        }
+      } catch (e) { console.warn("BUS", e); }
+      if (!iBusVerden() && !iBy()) busEjerStart = null;
+      tegnBusSkaerm();
+    };
+    const tvFoer = tegnVaegge;
+    tegnVaegge = function () {
+      try {
+        if (iBussen()) { tegnBusVaegge(); return; }
+        if (stopNr() >= 0) { tegnBsVaegge(); return; }
+      } catch (e) { console.warn("BUS", e); }
+      return tvFoer.apply(this, arguments);
+    };
+    const tgFoer = tegnGulv;
+    tegnGulv = function () {
+      try {
+        if (iBussen()) { tegnBusGulv(); return; }
+        if (stopNr() >= 0) { tegnBsGulv(); return; }
+      } catch (e) { console.warn("BUS", e); }
+      const r = tgFoer.apply(this, arguments);
+      try { if (iBy()) tegnByBusSti(); } catch (e) {}
+      return r;
+    };
+    const skarpFoer = skarptLaerred;
+    skarptLaerred = function () {
+      const r = skarpFoer.apply(this, arguments);
+      try { const g = busGyng(); if (g) START.y += g; } catch (e) {}
+      return r;
+    };
+    const asFoer = andreSpillereTing;
+    andreSpillereTing = function (ting) { const r = asFoer.apply(this, arguments); try { busTing(ting); } catch (e) { console.warn("BUS", e); } return r; };
+    (function foelg() {
+      try {
+        if (iBusVerden() && typeof figur !== "undefined") {
+          const traekker = typeof traek !== "undefined" && traek.nede;
+          if (!traekker && figur.rute && figur.rute.length) centrerPaaFigur(false);
+        }
+      } catch (e) {}
+      requestAnimationFrame(foelg);
+    })();
+  }
+  // stien fra byen ud til stoppestedet (i byens højre side)
+  function tegnByBusSti() {
+    const tema = STATIONER[byNr()].tema, S = BY_FARVER[tema].sti;
+    for (let x = 23; x < BY_B + 8; x++) for (let y = BY_BUS_Y[0]; y <= BY_BUS_Y[1]; y++)
+      polygon(ctx, [punkt(x, y), punkt(x + 1, y), punkt(x + 1, y + 1), punkt(x, y + 1)], (x + y) % 3 ? S[0] : S[1], S[2]);
+    const q = punkt(BY_BUS_X + 0.5, BY_BUS_Y[1] + 0.5);
+    ctx.fillStyle = "#1d3a6e"; ctx.font = "bold 10px Georgia, serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("🚌 BUS →", q.x, q.y); ctx.textAlign = "start";
+  }
+  vent(function () {
+    return typeof INDBYGGEDE_RUM !== "undefined" && typeof NAV_RUM !== "undefined" && typeof skiftRum === "function" && typeof tegnVaegge === "function" &&
+      typeof andreSpillereTing === "function" && typeof saetDig === "function" && typeof skarptLaerred === "function" && typeof EJER_NAVNE !== "undefined";
+  }, function () { try { lavBussen(); } catch (e) { console.warn("BUS", e); } });
+
+  window.veraExpress = { tilByen: function (i) { tilByen(i); }, kasket: function (dx, dy, sk) { KASKET_DX = dx; KASKET_DY = dy; KASKET_S = sk; }, kontrol: KONTROL, centrer: centrerPaaFigur, fase: fase, cfg: function () { return cfg; }, data: function () { return data; }, gaaIndITog: gaaIndITog, gaaUdPaaPerron: gaaUdPaaPerron, aabnVindue: aabnVindue, saetCfg: function (c) { cfg = Object.assign(cfg, c); },
+    bus: { saetCfg: function (c) { bcfg = Object.assign(bcfg, c); }, tilStop: tilStoppestedet, indIBus: gaaIndIBus, udPaaStop: gaaUdPaaStop, fase: bFase, koeb: busKoeb, aabn: aabnBusVindue, data: function () { return bdata; }, koerNu: busKoerNu, frem: busSpringFrem, kontrol: BKONTROL } };
 })();
