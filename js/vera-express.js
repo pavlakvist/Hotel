@@ -90,7 +90,10 @@
   let tidForskel = 0;                     // serverens ur minus mit ur
   function nu() { return Date.now() + tidForskel; }
   function rundeLaengde() { return (cfg.ombord + 5 * cfg.rejse + 4 * cfg.ophold) * 1000; }
-  function rundeStart(r) { return cfg.start + r * rundeLaengde(); }
+  // 👑 ejerens egen køreplan: ejeren kan køre med det samme (kun på ejerens skærm – de andre følger den rigtige køreplan)
+  let ejerStart = null;
+  function startTid() { return ejerStart != null ? ejerStart : cfg.start; }
+  function rundeStart(r) { return startTid() + r * rundeLaengde(); }
   // 🚧 Sporarbejde: højst én forsinkelse pr. runde, midt på en strækning. Samme regnestykke på serveren (hv_tog_forsink_sek).
   function forsinkelse(r, k) {          // ekstra sekunder på strækning k (0-4: fra station k til k+1) i runde r
     const maks = Math.max(0, cfg.ombord - 40);
@@ -106,7 +109,33 @@
   function forsinkelseFoer(r, k) { let s = 0; for (let j = 0; j < k; j++) s += forsinkelse(r, j); return s; }   // samlet forsinkelse før station k
   function afgang(r, k) { return rundeStart(r) + (cfg.ombord + k * (cfg.rejse + cfg.ophold) + forsinkelseFoer(r, k)) * 1000; }      // k = 0-4
   function ankomst(r, k) { return rundeStart(r) + (cfg.ombord + k * cfg.rejse + (k - 1) * cfg.ophold + forsinkelseFoer(r, k)) * 1000; } // k = 1-5
-  function rundeNu(t) { return Math.floor(((t == null ? nu() : t) - cfg.start) / rundeLaengde()); }
+  function rundeNu(t) { return Math.floor(((t == null ? nu() : t) - startTid()) / rundeLaengde()); }
+  // 👑 "Kør nu": toget holder ved perronen med åbne døre og kører om 20 sek. "Spring frem": næste stop om 3 sek.
+  function ejerKoerNu(st) {
+    if (!erEjer()) return;
+    if (!cfg.aktiv) { visToast("⏸ Toget er slukket. Tænd det i Ejerpanel → 🚂 Vera Express."); return; }
+    const R = Math.max(1, rundeNu()), L = rundeLaengde();
+    st = Math.max(0, Math.min(4, st || 0));
+    ejerStart = nu() + 20000 - R * L - (cfg.ombord + st * (cfg.rejse + cfg.ophold) + forsinkelseFoer(R, st)) * 1000;
+    visToast("👑 Toget holder nu ved " + stNavn(st) + " og kører om 20 sek. (Kun for dig – de andre følger den normale køreplan.)");
+    opdaterSkaerm();
+  }
+  function ejerSpringFrem() {
+    if (!erEjer()) return;
+    const f = fase(), L = rundeLaengde();
+    if (ejerStart == null) ejerStart = cfg.start;
+    if (f.type === "koerer") {
+      const k = f.til;
+      ejerStart = nu() + 3000 - f.runde * L - (cfg.ombord + k * cfg.rejse + (k - 1) * cfg.ophold + forsinkelseFoer(f.runde, k)) * 1000;
+      visToast("⏩ Vi er fremme i " + stNavn(k) + " om 3 sek.");
+    } else if (f.type === "holder") {
+      const k = f.st;
+      ejerStart = nu() + 3000 - f.runde * L - (cfg.ombord + k * (cfg.rejse + cfg.ophold) + forsinkelseFoer(f.runde, k)) * 1000;
+      visToast("⏩ Toget kører om 3 sek.");
+    }
+    opdaterSkaerm();
+  }
+  function ejerNormal() { ejerStart = null; visToast("🕒 Du følger nu den normale køreplan igen."); opdaterSkaerm(); }
   // Hvor er toget lige nu?
   //  { type: "holder", st: 0-4, runde, fra, til (ms), doere: true/false }
   //  { type: "koerer", fra: 0-4, til: 1-5, runde, t0, t1, stop: null | { t, slut, sek } }
@@ -701,6 +730,7 @@
           zoomFoer = null;
         }
       } catch (e) { console.warn("TOG", e); }
+      if (!iBy() && !iTogVerden()) ejerStart = null;          // 👑 ejerens egen køreplan slutter, når hun går hjem
     };
     const tvFoer = tegnVaegge;
     tegnVaegge = function () {
@@ -1924,6 +1954,15 @@
       }
       return vmFoer.apply(this, arguments);
     };
+    // fællesrummenes møbler fra serveren (bygmester.js) må ikke overskrive togets, perronernes og byernes faste møbler
+    if (typeof brugMoebler === "function") {
+      const bmFoer = brugMoebler;
+      brugMoebler = function (id) { if (erMitRum(id)) return; return bmFoer.apply(this, arguments); };
+    }
+    if (typeof sendRum === "function") {
+      const srFoer = sendRum;
+      sendRum = function (id) { if (erMitRum(id)) return; return srFoer.apply(this, arguments); };
+    }
     if (typeof serverKald === "function") {
       const skFoer = serverKald;
       serverKald = async function (funktion) {
@@ -2042,6 +2081,9 @@
         const k = e.target.closest("[data-tgs]");
         if (!k) return;
         if (k.dataset.tgs === "kontrol") { aabnKontrol(); return; }
+        if (k.dataset.tgs === "ejernu") { ejerKoerNu(perronNr()); return; }
+        if (k.dataset.tgs === "ejerfrem") { ejerSpringFrem(); return; }
+        if (k.dataset.tgs === "ejernormal") { ejerNormal(); return; }
         if (k.dataset.tgs === "stemme") {
           const l = danskeStemmer().map(function (v) { return v.name; }).concat(["ingen"]);
           const nu_ = valgtStemme(), i = nu_ ? l.indexOf(nu_.name) : l.length - 1, ny = l[(i + 1) % l.length];
@@ -2086,6 +2128,8 @@
     skaerm.innerHTML = "<div class='tg-s-top'><span class='tg-s-logo'>VERA <b>EXPRESS</b></span><span class='tg-s-ur'>" + kl(nu()) + "</span></div>" +
       "<div class='tg-s-hoved'>" + hoved + "</div><div class='tg-s-under'>" + under + "</div>" +
       "<div class='tg-s-rute'>" + rute + "</div>" + wc +
+      (erEjer() ? "<div class='tg-s-ejer'>" + (perronNr() >= 0 && !(f.type === "holder" && f.st === perronNr() && f.doere) ? "<button data-tgs='ejernu'>👑 Kør nu</button>" : "") +
+        (iRum(TOG_ID) ? "<button data-tgs='ejerfrem'>⏩ Spring frem</button>" : "") + (ejerStart != null ? "<button data-tgs='ejernormal'>🕒 Normal køreplan</button>" : "") + "</div>" : "") +
       "<div class='tg-s-bund'>" + billet + (erPersonale() && iRum(TOG_ID) ? "<button data-tgs='kontrol' class='tg-s-billet' title='Billetkontrol for ansatte'>📟 Kontrol</button>" : "") + "<span></span><button data-tgs='lille' title='Gør skærmen mindre/større'>" + (skaerm.classList.contains("lille") ? "▾" : "▴") + "</button>" + (lyd ? "<button data-tgs='stemme' title='Skift stemme i højttaleren'>🗣</button>" : "") + "<button data-tgs='lyd' title='Lyd til/fra'>" + (lyd ? "🔊" : "🔇") + "</button></div>";
   }
 
@@ -2550,6 +2594,8 @@
 .tg-s-wc .gron{background:rgba(60,200,110,.15);color:#7dff9a;border:1px solid #3c8a55}
 .tg-s-wc .rod{background:rgba(220,50,50,.18);color:#ff7b7b;border:1px solid #8a3c3c}
 .tg-s-bund{display:flex;justify-content:space-between;gap:6px;margin-top:6px}
+.tg-s-ejer{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tg-s-ejer button{background:linear-gradient(#e2bd62,#b98d36);color:#3a0a14;border:1px solid #fbefd2;border-radius:9px;padding:3px 10px;font-size:12px;font-weight:bold;font-family:Georgia,serif;cursor:pointer}
 .tg-s-bund span{flex:1}
 .tg-s-bund button{background:#5b1220;color:#fbefd2;border:1px solid #c9a04a;border-radius:9px;padding:3px 10px;font-size:13px;font-family:Georgia,serif;cursor:pointer}
 #tg-toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);opacity:0;z-index:90;background:#2a0f16;color:#fbefd2;border:2px solid #c9a04a;border-radius:12px;padding:10px 18px;font-family:Georgia,serif;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.4);transition:.3s;pointer-events:none;max-width:80vw;text-align:center}
