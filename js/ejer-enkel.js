@@ -28,6 +28,14 @@
   document.body.appendChild(s);
 })();
 
+// ❓ Hjælp + 📕 Sanktionsguide (js/staff-hjaelp.js) – hentes også, selvom det enkle panel er slået fra
+(function () {
+  if (document.querySelector("script[src^='js/staff-hjaelp.js']")) return;
+  const s = document.createElement("script");
+  s.src = "js/staff-hjaelp.js?t=" + Date.now();   // hentes altid frisk
+  document.body.appendChild(s);
+})();
+
 (function () {
   let fra = false;
   try { fra = localStorage.getItem("mit-hotel-enkelt-panel") === "fra"; } catch (e) {}
@@ -60,6 +68,7 @@
     { id: "events",     ikon: "🎉", navn: "Events",      faner: ["events", "avis", "quiz", "eventnoter", "vindere", "biograf", "cinema", "tog", "loppe", "radio"] },
     { id: "oekonomi",   ikon: "🪙", navn: "Penge",       faner: ["valuta", "veksel", "vip", "rares", "bytte"] },
     { id: "personale",  ikon: "🪪", navn: "Ansatte",     faner: ["ansaettelse", "loen", "staffchat", "vagtskema", "ansoegninger"] },
+    { id: "hjaelp",     ikon: "❓", navn: "Hjælp",       faner: ["hjaelp", "sanktioner"] },   // js/staff-hjaelp.js
     { id: "system",     ikon: "⚙️", navn: "System",      faner: ["system", "rum", "adminlog", "ip", "sletbruger"] },
   ];
   function gruppeFor(fane) {
