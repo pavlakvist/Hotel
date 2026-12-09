@@ -35,6 +35,10 @@
       return liste.indexOf(n || mig()) >= 0;
     } catch (e) { return false; }
   }
+  // 📰 Avismedarbejdere (skiltet "avismedarbejder" i Ansættelse) må lave avisen ligesom ejeren
+  const AVIS_SKILT = "avismedarbejder";
+  function erAvisMedarbejder() { try { return typeof ansatte !== "undefined" && ansatte[mig()] === AVIS_SKILT; } catch (e) { return false; } }
+  function maaLave() { return erEjer() || erAvisMedarbejder(); }
   function online() { try { return typeof SERVER !== "undefined" && SERVER.til && typeof mitToken === "function" && !!mitToken(); } catch (e) { return false; } }
   function kald(fn, data) { return serverKald(fn, Object.assign({ p_token: mitToken() }, data || {})); }
   function manglerDb(e) { return /function|schema cache|does not exist|Could not find/i.test((e && e.message) || ""); }
@@ -544,7 +548,7 @@
   function $(sel) { return ed.rod ? ed.rod.querySelector(sel) : null; }
 
   function aabnEditor(id) {
-    if (!erEjer()) { toast("Kun ejeren kan lave Hotelavisen."); return; }
+    if (!maaLave()) { toast("Kun ejeren og avismedarbejdere kan lave Hotelavisen."); return; }
     if (!online()) { toast("Log ind på serveren for at lave avisen."); return; }
     toast("📰 Åbner avisen …");
     hentAvis(id).then(function (r) {
@@ -799,7 +803,7 @@
         "<h4>🗂 Billedarkiv</h4><div class='ha-arkiv'>" + (arkiv == null ? "<p class='ha-lille'>Henter …</p>" :
           arkiv.length ? arkiv.map(function (b) {
             return "<div class='ha-arkiv-b' data-arkiv='" + b.id + "' title='" + esc(b.navn || "") + " (" + b.bredde + "×" + b.hoejde + ")'><img src='" + esc(b.lille) + "' alt=''><button data-h='arkiv-slet' data-id='" + b.id + "' title='Slet fra arkivet'>✕</button></div>";
-          }).join("") : "<p class='ha-lille'>Ingen billeder endnu. Billeder du henter, kommer her.</p>") + "</div>";
+          }).join("").replace(erEjer() ? /$^/ : /<button data-h='arkiv-slet'[^>]*>✕<\/button>/g, "") : "<p class='ha-lille'>Ingen billeder endnu. Billeder du henter, kommer her.</p>") + "</div>";
       if (arkiv == null) hentArkiv();
     } else if (ed.tilfoej === "former") {
       h = "<div class='ha-gitter-knapper'>" + FORMER.map(function (f) { return "<button data-ny-form='" + f[0] + "'>" + f[1] + "</button>"; }).join("") + "</div>" +
@@ -1734,7 +1738,8 @@
       "<div><b>" + aviser.reduce(function (s, a) { return s + (a.laest || 0); }, 0) + "</b><small>gange læst</small></div></div>" +
       "<button class='ha-p-ny' data-hp='ny'>➕ Ny avis</button></div>" +
       (listeFejl ? "<div class='ha-p-fejl'>⚠️ " + esc(listeFejl) + "</div>" : "") +
-      "<p class='ha-p-info'>Lav avisen her – med op til " + MAKS_SIDER + " sider. Når du trykker <b>🚀 Udgiv</b>, kan alle spillere læse den i appen <b>📰 Hotelavis</b> på telefonen. Kun du kan lave og rette aviser.</p>" +
+      "<p class='ha-p-info'>Lav avisen her – med op til " + MAKS_SIDER + " sider. Når du trykker <b>🚀 Udgiv</b>, kan alle spillere læse den i appen <b>📰 Hotelavis</b> på telefonen. " +
+        (erEjer() ? "Kun du og dine avismedarbejdere (skiltet 📰 Avismedarbejder i Ansættelse) kan lave og rette aviser." : "Du er avismedarbejder: du kan lave, rette og udgive aviser. Kun ejeren kan slette en hel avis.") + "</p>" +
       "<div class='ha-p-liste'></div>";
     sek.innerHTML = h;
     const l = sek.querySelector(".ha-p-liste");
@@ -1750,7 +1755,7 @@
         "<small>" + a.sider + " sider · rettet " + kortDato(a.rettet) + (a.status === "udgivet" ? " · 👀 læst af " + a.laest : "") + "</small>" +
         "<div class='ha-p-knapper'><button data-hp='ret' data-id='" + a.id + "' class='ha-guld'>✏️ Rediger</button><button data-hp='laes' data-id='" + a.id + "'>👁 Læs</button>" +
         "<button data-hp='udgiv' data-id='" + a.id + "'>" + (a.status === "udgivet" ? "⏸ Træk tilbage" : "🚀 Udgiv") + "</button>" +
-        "<button data-hp='kopi' data-id='" + a.id + "' title='Lav en kopi som næste nummer'>⧉ Kopiér</button><button data-hp='slet' data-id='" + a.id + "' class='ha-roed'>🗑</button></div>";
+        "<button data-hp='kopi' data-id='" + a.id + "' title='Lav en kopi som næste nummer'>⧉ Kopiér</button>" + (erEjer() ? "<button data-hp='slet' data-id='" + a.id + "' class='ha-roed'>🗑</button>" : "") + "</div>";
       k.appendChild(t);
       l.appendChild(k);
     });
@@ -1789,7 +1794,7 @@
     const faner = document.getElementById("ejer-faner");
     const efter = faner.querySelector('[data-fane="events"]');
     if (efter) efter.after(knap); else faner.appendChild(knap);
-    function synlig() { knap.hidden = !erEjer(); }
+    function synlig() { knap.hidden = !maaLave(); }
     synlig(); setInterval(synlig, 2000);
     const vfFoer = visFane;
     visFane = function () {
@@ -1797,7 +1802,7 @@
       if (min) ejerIndhold.innerHTML = "";
       vfFoer.apply(this, arguments);
       knap.classList.toggle("valgt", min);
-      if (ejerVindue.hidden || !min || !erEjer()) return;
+      if (ejerVindue.hidden || !min || !maaLave()) return;
       ejerIndhold.innerHTML = "<div id='ha-panel'></div>";
       opdaterPanel();
       hentListe().then(opdaterPanel);
@@ -1867,7 +1872,7 @@
     const ids = udgivne.map(function (a) { return a.id; });
     if (kendt) {
       const nye = udgivne.filter(function (a) { return kendt.indexOf(a.id) < 0 && (liste.mine_laest || []).indexOf(a.id) < 0 && setListe().indexOf(a.id) < 0; });
-      if (nye.length && !erEjer()) {
+      if (nye.length && !maaLave()) {
         const a = nye[0];
         const tekst = a.titel + " nr. " + a.nummer + " er udkommet! Læs den i appen Hotelavis.";
         try { if (typeof window.tlfNotis === "function") window.tlfNotis("hotelavis", "📰 Ny avis", tekst); } catch (e) {}
@@ -1894,6 +1899,43 @@
   vent(function () { return online() && !!mig(); }, function () {
     hentListe().then(function () { if (panelAabent()) opdaterPanel(); });
     setInterval(function () { if (!document.hidden) hentListe().then(function () { if (panelAabent() && !document.querySelector("#ha-panel :focus")) opdaterPanel(); }); }, 90000);
+  });
+
+  // ===============================================================
+  //  🪪 Jobbet "Avismedarbejder" (Ansættelse → skilt). Får KUN 🛡-knappen med fanen 📰 Hotelavis
+  //  (ingen løn, Staff chat, vagtskema eller andre faner). Søges under Ansættelse.
+  // ===============================================================
+  const AVIS_JOB_KAN = ["📰 Får 🛡-knappen med kun fanen 📰 Hotelavis",
+    "✏️ Kan lave nye aviser og rette i dem i avis-editoren (op til 40 sider)",
+    "🚀 Kan udgive avisen, så alle spillere kan læse den i appen Hotelavis",
+    "🖼 Kan hente billeder ind i avisen og bruge billedarkivet"];
+  vent(function () { return typeof SKILTE !== "undefined"; }, function () {
+    if (!SKILTE.some(function (sk) { return sk.id === AVIS_SKILT; })) {
+      let efter = SKILTE.findIndex(function (sk) { return sk.id === "togkontrol"; });
+      if (efter < 0) efter = SKILTE.findIndex(function (sk) { return sk.id === "festivalvagt"; });
+      if (efter < 0) efter = SKILTE.length - 1;
+      SKILTE.splice(efter + 1, 0, { id: AVIS_SKILT, navn: "Avismedarbejder", tekst: "Laver og udgiver Hello Vera Hotelavis.",
+        fil: "billeder/skilte/avismedarbejder.png" });
+    }
+    // bevidst IKKE i ANSAT_SKILTE: avismedarbejdere får kun avisen (ingen Staff chat, løn, vagtskema m.m.)
+    if (typeof JOB_KAN !== "undefined") JOB_KAN[AVIS_SKILT] = AVIS_JOB_KAN.slice();
+  });
+  vent(function () { return typeof JOB_BESKRIVELSE !== "undefined" && typeof SKILTE !== "undefined"; }, function () {
+    JOB_BESKRIVELSE[AVIS_SKILT] = "Som avismedarbejder laver du Hello Vera Hotelavis. Tryk på 🛡-knappen og åbn fanen 📰 Hotelavis. Tryk ➕ Ny avis eller ✏️ Rediger, skriv artikler, sæt billeder ind og design siderne, som du vil. Når avisen er klar, trykker du 🚀 Udgiv, så alle spillere kan læse den i appen Hotelavis på telefonen.";
+    SKILTE.forEach(function (sk) { if (sk.id === AVIS_SKILT) sk.beskrivelse = JOB_BESKRIVELSE[AVIS_SKILT]; });
+  });
+  vent(function () { return typeof ROLLE_FANER !== "undefined" && typeof ROLLE_NAVN !== "undefined"; }, function () {
+    function giv() {
+      if (!ROLLE_FANER[AVIS_SKILT]) ROLLE_FANER[AVIS_SKILT] = [];
+      const l = ROLLE_FANER[AVIS_SKILT];
+      ["guide", "mitjob", "avis"].forEach(function (f) { if (l.indexOf(f) < 0) l.push(f); });
+      ROLLE_NAVN[AVIS_SKILT] = "🛡️ Avis-panel";
+    }
+    giv();
+    setInterval(giv, 2000);
+  });
+  vent(function () { return typeof ROLLE_GUIDE !== "undefined"; }, function () {
+    ROLLE_GUIDE[AVIS_SKILT] = "Du er avismedarbejder. Åbn fanen 📰 Hotelavis for at lave avisen. Dobbeltklik på en tekst for at skrive i den, og træk i tingene for at flytte dem. Tryk 🚀 Udgiv, når avisen er færdig.";
   });
 
   window.hotelAvis = { aabnEditor: aabnEditor, laes: laesAvis, tegnSide: tegnSide, liste: function () { return liste; } };
